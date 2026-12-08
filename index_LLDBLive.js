@@ -82,6 +82,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   startLoadingAnimation(isCachedLoaded ? 'smart' : 'normal');
 
+// ★追加: ローディング画面をタップしたらアニメーションをスキップ
+const loadingContainer = document.getElementById('loading-container');
+if (loadingContainer) {
+  loadingContainer.addEventListener('click', skipLoadingAnimation);
+}
+
   try { if (typeof lucide !== 'undefined') lucide.createIcons(); } catch(e) {}
   try { setupRandomTriggers(); } catch(e) {}
 
@@ -200,6 +206,15 @@ function startLoadingAnimation(mode) {
   setTimeout(() => {
     if (animationFinishedResolver) animationFinishedResolver();
   }, (mode === 'smart' ? 1200 : 4000)); // アニメーション終了の合図も短縮
+}
+
+// ★追加: タップでローディングアニメーションをスキップする
+// アニメーション完了の合図だけを先に出す。データ読み込みが終わっていない場合は、
+// 読み込みが終わった時点で finishLoading が呼ばれるので、
+// 読み込み途中の画面が表示されることはない。
+function skipLoadingAnimation() {
+if (isLoadingFinished) return;
+if (animationFinishedResolver) animationFinishedResolver();
 }
 
 function finishLoading() {
