@@ -109,8 +109,31 @@ if (loadingContainer) {
       finishLoading();
     });
 
-  // ★追加：子画面の準備が完了したら、親画面にユーザーデータを要求する
-  window.parent.postMessage({ type: 'requestUserData' }, '*');
+  // ★追加: モーダル表示中は裏側のスクロールを止める
+// （CSSの overscroll-behavior だけでは、モーダルの中身が短くて
+// 　内側スクロールが発生しない場合に裏側へ伝わってしまうため）
+const modalIds = ['modal-overlay', 'memo-modal', 'song-detail-modal'];
+const isAnyModalOpen = () => modalIds.some(id => {
+  const el = document.getElementById(id);
+  return el && el.style.display === 'flex';
+});
+const updateModalScrollLock = () => {
+  document.body.style.overflow = isAnyModalOpen() ? 'hidden' : '';
+};
+modalIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    new MutationObserver(updateModalScrollLock).observe(el, { attributes: true, attributeFilter: ['style'] });
+  }
+});
+document.addEventListener('touchmove', (e) => {
+  if (!isAnyModalOpen()) return;
+  if (e.target.closest('.modal-content')) return;
+  e.preventDefault();
+}, { passive: false });
+
+// ★追加：子画面の準備が完了したら、親画面にユーザーデータを要求する
+window.parent.postMessage({ type: 'requestUserData' }, '*');
 });
 
 // --- Data Loading & Caching ---
