@@ -598,12 +598,14 @@
                 } catch (e) { console.error("Cache Error", e); }
 
                 try {
-                    const res = await fetch(`${GAS_API_URL}?action=getHistoryData`);
-                    const json = await res.json();
-                    allData = json;
-                    try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch(e){}
-                    resolve(allData);
-                } catch (e) {
+    // ★修正: GASではなくWorkerから取得する（GASが遅く、失敗もあったため）
+    const res = await fetch("https://lldb.noki-dochibi.workers.dev/");
+    const json = await res.json();
+    // 応答には他のデータも含まれるため、Historyで使う2つだけを取り出して保持・キャッシュする
+    allData = { status: json.status, listData: json.listData, historyData: json.historyData };
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(allData)); } catch(e){}
+    resolve(allData);
+} catch (e) {
                     console.error(e);
                     resolve(null);
                 }
