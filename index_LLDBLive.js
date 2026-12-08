@@ -54,6 +54,7 @@ let isLoadingFinished = false;
 let isFullDataLoaded = false; // 全データの読み込み完了を管理するフラグ
 let loadingEmojiInterval = null; // ★追加: 読み込みアニメーション用タイマー
 let isVoteRankingLoaded = false; // ★追加: 投票ランキングの取得状態
+let voteRankingCache = null; // ★追加: 投票ランキングの前回結果（即時表示用）
 
 // --- Initialization ---
 
@@ -2436,9 +2437,13 @@ function renderCurrentIntervalRanking() {
 async function fetchAndRenderVoteRanking() {
   const container = document.getElementById('vote-ranking-container');
   if (!container) return;
-  
-  // ★修正: タブを開くたびに最新を取得するようスキップ判定を削除し、取得中はローディング表示を出す
-  container.innerHTML = '<div class="card-base bg-white p-4 text-center text-sm text-gray-400"><i class="animate-spin w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full inline-block align-middle mr-2"></i>最新のランキングを取得中...</div>';
+
+  // ★修正: 前回の結果があれば、まずそれを即座に表示する（裏で最新を取得し直す）
+  if (voteRankingCache) {
+    renderVoteRanking(container, voteRankingCache);
+  } else {
+    container.innerHTML = '<div class="card-base bg-white p-4 text-center text-sm text-gray-400"><i class="animate-spin w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full inline-block align-middle mr-2"></i>最新のランキングを取得中...</div>';
+  }
 
   try {
     const response = await fetch(`${API_URL}?action=getVoteRanking`);
@@ -2447,65 +2452,72 @@ async function fetchAndRenderVoteRanking() {
 
     if (result.status === 'success' && result.rankings && result.rankings.length > 0) {
       isVoteRankingLoaded = true;
-      let html = '';
-      
-      result.rankings.forEach((q, index) => {
-        let itemsHtml = '';
-        
-        if (q.items.length === 0) {
-          itemsHtml = '<p class="text-xs text-gray-400 py-2 text-center">まだ投票がありません</p>';
-        } else {
-          // 順位計算用の変数
-          let currentRank = 0;
-          let lastVal = -1;
-          let skip = 1;
-
-          // 全件表示しつつ、同票なら同じ順位にする
-          itemsHtml = q.items.map((item, i) => {
-            if (item.count !== lastVal) {
-              if (lastVal !== -1) { currentRank += skip; skip = 1; } 
-              else { currentRank = 1; }
-              lastVal = item.count;
-            } else {
-              skip++;
-            }
-
-            const rankColor = currentRank <= 3 ? ['text-aiko-pink','text-aiko-yellow','text-aiko-blue'][currentRank-1] : 'text-gray-400';
-            return `
-            <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-              <div class="flex items-center gap-2 overflow-hidden">
-                <span class="font-bold italic ${rankColor} w-5 text-center text-xs">${currentRank}</span>
-                <span class="text-sm font-bold text-gray-700 truncate">${item.song}</span>
-              </div>
-              <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap">${item.count}票</span>
-            </div>`;
-          }).join('');
-        }
-
-       // アコーディオンUI (全件表示)
-        html += `
-        <details class="card-base bg-white p-0 shadow-sm border border-gray-100 overflow-hidden group">
-          <summary class="flex items-center justify-between p-4 cursor-pointer list-none bg-white">
-            <div class="text-sm font-bold text-gray-700 pr-2">
-              <span class="text-aiko-red mr-1">Q${index + 1}.</span> ${q.title}
-            </div>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180"></i>
-          </summary>
-          <div class="px-4 pb-4 border-t border-gray-50">
-            ${itemsHtml}
-          </div>
-        </details>`;
-      });
-
-      container.innerHTML = html;
-      if(typeof lucide !== 'undefined') lucide.createIcons(); // アイコン再描画
-    } else {
+      voteRankingCache = result.rankings;
+      renderVoteRanking(container, voteRankingCache);
+    } else if (!voteRankingCache) {
       container.innerHTML = '<div class="card-base bg-white p-4 text-center text-sm text-gray-400">まだ投票データがありません</div>';
     }
   } catch (error) {
     console.error('Error fetching vote ranking:', error);
-    container.innerHTML = '<div class="card-base bg-white p-4 text-center text-sm text-red-400">データの取得に失敗しました</div>';
+    if (!voteRankingCache) {
+      container.innerHTML = '<div class="card-base bg-white p-4 text-center text-sm text-red-400">データの取得に失敗しました</div>';
+    }
   }
+}
+
+function renderVoteRanking(container, rankings) {
+  let html = '';
+
+  rankings.forEach((q, index) => {
+    let itemsHtml = '';
+
+    if (q.items.length === 0) {
+      itemsHtml = '<p class="text-xs text-gray-400 py-2 text-center">まだ投票がありません</p>';
+    } else {
+      // 順位計算用の変数
+      let currentRank = 0;
+      let lastVal = -1;
+      let skip = 1;
+
+      // 全件表示しつつ、同票なら同じ順位にする
+      itemsHtml = q.items.map((item, i) => {
+        if (item.count !== lastVal) {
+          if (lastVal !== -1) { currentRank += skip; skip = 1; } 
+          else { currentRank = 1; }
+          lastVal = item.count;
+        } else {
+          skip++;
+        }
+
+        const rankColor = currentRank <= 3 ? ['text-aiko-pink','text-aiko-yellow','text-aiko-blue'][currentRank-1] : 'text-gray-400';
+        return `
+        <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <span class="font-bold italic ${rankColor} w-5 text-center text-xs">${currentRank}</span>
+            <span class="text-sm font-bold text-gray-700 truncate">${item.song}</span>
+          </div>
+          <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap">${item.count}票</span>
+        </div>`;
+      }).join('');
+    }
+
+   // アコーディオンUI (全件表示)
+    html += `
+    <details class="card-base bg-white p-0 shadow-sm border border-gray-100 overflow-hidden group">
+      <summary class="flex items-center justify-between p-4 cursor-pointer list-none bg-white">
+        <div class="text-sm font-bold text-gray-700 pr-2">
+          <span class="text-aiko-red mr-1">Q${index + 1}.</span> ${q.title}
+        </div>
+        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180"></i>
+      </summary>
+      <div class="px-4 pb-4 border-t border-gray-50">
+        ${itemsHtml}
+      </div>
+    </details>`;
+  });
+
+  container.innerHTML = html;
+  if(typeof lucide !== 'undefined') lucide.createIcons(); // アイコン再描画
 }
 
 function renderVenueRanking() {
