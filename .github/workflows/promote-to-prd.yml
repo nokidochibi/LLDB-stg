@@ -1,0 +1,42 @@
+name: PRDへ反映
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: STGをチェックアウト
+        uses: actions/checkout@v4
+        with:
+          path: stg
+
+      - name: PRDをチェックアウト
+        uses: actions/checkout@v4
+        with:
+          repository: nokidochibi/LLDB
+          token: ${{ secrets.PRD_PUSH_TOKEN }}
+          path: prd
+
+      - name: ファイルをコピー
+        run: |
+          for f in index.html index_LLDBLive.html index_LLDBLive.js index_LLDBTrends.html index_LLDBSongHelper.html index_LLDBHistory.html; do
+            cp "stg/$f" "prd/$f"
+          done
+
+      - name: 変更があればコミットしてプッシュ
+        run: |
+          cd prd
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html index_LLDBLive.html index_LLDBLive.js index_LLDBTrends.html index_LLDBSongHelper.html index_LLDBHistory.html
+          if git diff --cached --quiet; then
+            echo "変更はありませんでした"
+          else
+            git commit -m "STGから反映"
+            git push
+          fi
