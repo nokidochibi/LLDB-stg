@@ -342,11 +342,13 @@ button { font-size: 13px !important; }
 .modal-overlay { 
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.6); z-index: 2000; 
     display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); 
+    overscroll-behavior: contain; touch-action: none;
 }
 .modal-content { 
     background: white; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px;
     max-height: 80vh; overflow-y: auto; position: relative;
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); 
+    overscroll-behavior: contain; touch-action: pan-y;
 }
 .modal-close { 
     position: absolute; top: 12px; right: 12px; width: 28px; height: 28px;
