@@ -246,22 +246,28 @@ function initializeApp(data, isFullLoad = true) {
   listData = data.listData || [];
 
   const updateEl = document.getElementById('last-update-date');
-  if (updateEl) {
-    if (data.lastUpdate) {
-        updateEl.textContent = data.lastUpdate;
-    } else if (allLiveRecords.length > 0) {
-        try {
-            const latestDate = allLiveRecords.reduce((latest, rec) => {
-                const d = new Date(rec.date);
-                return d > latest ? d : latest;
-            }, new Date(0));
-            
-            if (!isNaN(latestDate.getTime())) {
-                updateEl.textContent = `${latestDate.getFullYear()}/${('0' + (latestDate.getMonth() + 1)).slice(-2)}/${('0' + latestDate.getDate()).slice(-2)}`;
-            }
-        } catch(e) { console.error(e); }
-    }
-  }
+if (updateEl) {
+  // ★修正: 楽曲・会場タブの注記と書式を統一する
+  try {
+      let baseDate = null;
+      if (data.lastUpdate) {
+          const d = new Date(data.lastUpdate);
+          if (!isNaN(d.getTime())) baseDate = d;
+      }
+      if (!baseDate) {
+          // 日付の計算も楽曲タブと揃え、セトリ未登録の未来公演は除く
+          baseDate = allLiveRecords
+              .filter(rec => (rec.songCount || 0) > 0)
+              .reduce((latest, rec) => {
+                  const d = new Date(rec.date);
+                  return d > latest ? d : latest;
+              }, new Date(0));
+      }
+      if (baseDate && !isNaN(baseDate.getTime())) {
+          updateEl.textContent = `※${baseDate.getFullYear()}/${('0' + (baseDate.getMonth() + 1)).slice(-2)}/${('0' + baseDate.getDate()).slice(-2)} 時点`;
+      }
+  } catch(e) { console.error(e); }
+}
 
 // ★追加: 楽曲・会場タブに「何月何日時点」の注意書きを表示（セトリ未登録の未来公演は除く）
 try {
