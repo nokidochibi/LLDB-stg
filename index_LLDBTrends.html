@@ -871,8 +871,14 @@ try {
         });
         
         updateTableHeader();
-        updateTableBody(filteredVideoData);
-        updateStickyOffset();
+// ★修正: 比較モードに切り替えても、現在の並び順（初期状態は視聴回数が多い順）を維持する
+const sortHeader = tableHeaders.find(h => h.key === currentSortColumn);
+if (sortHeader) {
+    sortTable(currentSortColumn, sortHeader.type, currentSortDirection);
+} else {
+    updateTableBody(filteredVideoData);
+}
+updateStickyOffset();
     }
 
     function handleCompareCheckbox(checkbox, url) {
