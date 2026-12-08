@@ -279,9 +279,10 @@
         
                     <!-- ★スマホの「自動入力(パスワードマネージャー)」に認識させるために form タグにし、autocomplete="username" を追加 -->
                     <form id="sync-input-area" class="hidden mt-3 flex gap-2" onsubmit="event.preventDefault(); UserDataManager.setSyncIdManual();">
-                        <input type="text" id="manual-sync-id" name="username" autocomplete="username" placeholder="IDを入力" class="flex-1 text-xs border border-gray-300 rounded px-2 py-2">
-                        <button type="submit" class="bg-gray-800 text-white text-xs px-3 rounded font-bold">設定</button>
-                    </form>
+    <input type="text" id="sync-id-username-fallback" name="username" autocomplete="username" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;" tabindex="-1" aria-hidden="true">
+    <input type="password" id="manual-sync-id" name="password" autocomplete="current-password" placeholder="IDを入力" class="flex-1 text-xs border border-gray-300 rounded px-2 py-2">
+    <button type="submit" class="bg-gray-800 text-white text-xs px-3 rounded font-bold">設定</button>
+</form>
                 </div>
         
                 <div id="sync-active-area" class="hidden bg-green-50 rounded-lg p-4 border border-green-100">
@@ -567,9 +568,14 @@
             },
 
             setSyncIdManual: async function() { // asyncを追加
-                const input = document.getElementById('manual-sync-id');
-                const val = input.value.trim();
-                if (!val) return;
+    const input = document.getElementById('manual-sync-id');
+    let val = input.value.trim();
+    // ★追加: IDがユーザー名欄側に保存されている端末では、自動入力が隠し欄の方に入るため、そちらも見る
+    if (!val) {
+        const userInput = document.getElementById('sync-id-username-fallback');
+        if (userInput) val = userInput.value.trim();
+    }
+    if (!val) return;
                 // ★追加: IDの形式チェック（発行形式の8桁・英大文字と数字のみ）
                 if (!/^[A-Z0-9]{8}$/.test(val)) {
                     alert('LLDB IDは8桁の英大文字と数字で入力してください。');
