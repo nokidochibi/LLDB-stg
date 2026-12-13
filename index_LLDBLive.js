@@ -1880,8 +1880,8 @@ function openRoute(route, retry) {
   } else if (kind === 'song' && parts[1]) {
     selectSong(decodeURIComponent(parts.slice(1).join('/')));
   } else if (kind === 'live' && parts[1]) {
-    const date = parts[1];
-    const venue = parts[2] ? decodeURIComponent(parts.slice(2).join('/')) : '';
+    const date = parts.slice(1, 4).join('/');
+    const venue = parts[4] ? decodeURIComponent(parts.slice(4).join('/')) : '';
     const rec = allLiveRecords.find(r => r.date === date && (!venue || r.venue === venue))
       || allLiveRecords.find(r => r.date === date);
     if (rec) showLiveDetail(rec);
