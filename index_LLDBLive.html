@@ -518,6 +518,17 @@ button { font-size: var(--fs-sm) !important; }
 .sort-toggle-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 10px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .live-card { scroll-margin-top: 104px; }
     #app { overflow-anchor: none; }
+    .fav-star { position: absolute; top: 8px; right: 10px; font-size: 20px; line-height: 1; color: #CBD5E1; background: none; border: none; padding: 6px; z-index: 2; }
+    .fav-star.fav-on { color: #F59E0B; }
+    .sheet-fav-btn { font-size: 20px; color: #CBD5E1; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+    .sheet-fav-btn.fav-on { color: #F59E0B; border-color: #FDE68A; background: #FFFBEB; }
+    .fav-song-btn { margin-left: 8px; font-size: var(--fs-xs); font-weight: 700; color: #94A3B8; border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; background: var(--surface); }
+    .fav-song-btn.fav-on { color: #B45309; border-color: #FDE68A; background: #FFFBEB; }
+    .home-hint { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 8px; }
+    .venue-facts-links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .venue-facts-links a { font-size: var(--fs-xs); font-weight: 700; color: var(--info); border: 1px solid var(--info-ring); background: var(--info-light); border-radius: 99px; padding: 6px 12px; text-decoration: none; }
+    .nav-badge { position: absolute; top: 2px; right: calc(50% - 16px); width: 9px; height: 9px; border-radius: 99px; background: var(--brand); display: none; }
+    .fav-toggle-btn.active { background: #FFFBEB; border-color: #F59E0B; color: #B45309; }
 #song-filter-input::placeholder { font-size: var(--fs-xs); }
 .input-clear-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; align-items: center; justify-content: center; border: none; background: transparent; color: var(--text-faint); cursor: pointer; }
 .clear-all-btn { background: var(--surface); color: var(--error); border: 1px solid var(--error); box-shadow: none; }
@@ -629,6 +640,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
     <div class="jump-sticky">
       <div class="flex items-center justify-between mb-2">
         <div id="jump-bar" class="jump-bar" aria-label="年月ジャンプ"></div>
+        <button id="fav-toggle-btn" class="fav-toggle-btn sort-toggle-btn" onclick="toggleFavOnly(this)">⭐ お気に入り</button>
         <button id="sort-toggle-btn" class="sort-toggle-btn" aria-label="公演の並び順を切り替える">新しい順 <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i></button>
       </div>
       <div class="flex items-center gap-2">
@@ -727,6 +739,8 @@ details > summary { min-height: 44px; line-height: 1.3; }
 <canvas id="venue-category-doughnut"></canvas>
 </div>
 </div>
+
+<div id="venue-facts" class="card-base bg-white border-0 p-4 mb-5" style="display:none;"></div>
 
 <div class="card-base bg-white border-0 mb-0 rounded-b-none pb-4">
       <div class="flex gap-2 items-center">
@@ -971,7 +985,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
 <nav>
   <div class="flex w-full">
-    <a href="#" class="tab-item" data-tab="home">
+    <a href="#" class="tab-item" data-tab="home" style="position:relative;"><span class="nav-badge" id="home-badge"></span>
       <i data-lucide="home" style="width:24px;height:24px"></i>
       <span class="text-[10px] font-bold">ホーム</span>
     </a>
@@ -1001,7 +1015,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261213r7"></script>
+<script src="index_LLDBLive.js?v=20261213r8"></script>
 
 </body>
 </html>

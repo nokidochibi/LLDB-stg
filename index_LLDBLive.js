@@ -356,6 +356,7 @@ renderRecordsTab();
       isFullDataLoaded = true;
       if (document.querySelector('.tab-item.active')?.dataset.tab === 'home') renderHome();
       songTitleSetCache = null;
+      checkNewLives();
       if (pendingRoute) { const r = pendingRoute; pendingRoute = null; openRoute(r); }
       if (loadingEmojiInterval) {
           clearInterval(loadingEmojiInterval);
@@ -621,7 +622,7 @@ function renderTotalLiveCategorySummary(targetSong = null) {
   const banner = document.getElementById('selected-song-banner');
   if (banner) {
     if (targetSong) {
-      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span><button class="songhelper-link" onclick="requestSongHelper('${targetSong.replace(/'/g, "\\'")}')">🎧 SongHelperで歌詞を見る</button>`;
+      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span><button class="fav-song-btn ${isFavSong(targetSong) ? 'fav-on' : ''}" onclick="toggleFavSong('${targetSong.replace(/'/g, "\\'")}', this)">${isFavSong(targetSong) ? '★ お気に入り' : '☆ お気に入り'}</button><button class="songhelper-link" onclick="requestSongHelper('${targetSong.replace(/'/g, "\\'")}')">🎧 SongHelperで歌詞を見る</button>`;
       banner.style.display = 'block';
     } else {
       banner.style.display = 'none';
@@ -774,6 +775,54 @@ y: { stacked: true, beginAtZero: true, min: 0, ticks: { font: { size: 10 }, step
 }
 
 // 新規追加: 場所ごとの開催回数サマリー（ドーナツグラフ）
+
+const VENUE_CAPACITY = {
+  '日本武道館': '約14,501人', '横浜アリーナ': '約17,000人', '大阪城ホール': '約16,000人',
+  'さいたまスーパーアリーナ': '最大約37,000人', 'クロコくんホール': '約10,000人', '日本ガイシホール': '約10,000人',
+  '東京国際フォーラム': 'ホールA 5,012席', 'フェスティバルホール': '2,700席', '神戸国際会館': '2,112席',
+  'ロームシアター京都': 'メインホール 2,005席', '仙台サンプラザ': '最大約2,710人', '札幌文化芸術劇場': '2,302席',
+  '福岡サンパレス': '2,316席', '上野学園ホール': '約1,861人（立見含む）', '日本特殊陶業市民会館': 'フォレストホール 2,291席',
+  'Zepp Haneda': 'スタンディング 2,925人', 'Zepp Nagoya': 'スタンディング 1,864人', 'Zepp Fukuoka': 'スタンディング 1,526人',
+  'Zepp Osaka Bayside': 'スタンディング 2,801人', 'Zepp Namba': 'スタンディング 2,513人', 'Zepp DiverCity': 'スタンディング 2,473人',
+  'Zepp Sapporo': 'スタンディング 2,009人', 'KT Zepp Yokohama': 'スタンディング 2,146人', 'Zepp Shinjuku': 'スタンディング 1,500人'
+};
+function venueCapacityText(venueKey) {
+  const base = venueKey.replace(/ \([^)]*\)$/, '');
+  const st = venueSearchText(base);
+  for (const [name, cap] of Object.entries(VENUE_CAPACITY)) {
+    if (st.includes(name) || base.includes(name)) return cap;
+  }
+  return '';
+}
+function renderVenueFacts() {
+  const el = document.getElementById('venue-facts');
+  if (!el) return;
+  if (!selectedVenueInfo || selectedVenueInfo.type !== 'venue') { el.style.display = 'none'; return; }
+  const key = selectedVenueInfo.name;
+  const recs = allLiveRecords.filter(rec => {
+    const vk = rec.region === 'オンライン' ? 'オンライン' : `${normalizeVenue(rec.venue, rec.date)} (${rec.region})`;
+    return vk === key;
+  }).sort((a, b) => a.date.localeCompare(b.date));
+  if (recs.length === 0) { el.style.display = 'none'; return; }
+  const base = key.replace(/ \([^)]*\)$/, '');
+  const region = (key.match(/\(([^)]*)\)$/) || [])[1] || '';
+  const info = VENUE_ERAS[normalizeVenue(recs[0].venue, recs[0].date)];
+  const currentName = info ? info.current : base;
+  const tours = [...new Set(recs.map(r => r.tourName))];
+  const cap = venueCapacityText(key);
+  const mapUrl = 'https://www.google.com/maps/search/' + encodeURIComponent(currentName + ' ' + region);
+  const seatUrl = 'https://www.google.com/search?q=' + encodeURIComponent(currentName + ' 座席表 アクセス');
+  el.innerHTML = `
+    <h3 class="font-bold mb-2 text-gray-700 text-base">📍 この会場のこと</h3>
+    <p class="text-sm text-gray-600">aikoの初公演：${recs[0].date}（${recs[0].tourName}）<br>直近：${recs[recs.length - 1].date}（${recs[recs.length - 1].tourName}）<br>登場ツアー：${tours.length}本</p>
+    ${cap ? `<p class="text-sm text-gray-600 mt-1">キャパ（目安）：${cap}</p>` : ''}
+    <div class="venue-facts-links">
+      <a href="${mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 地図で見る</a>
+      <a href="${seatUrl}" target="_blank" rel="noopener noreferrer">💺 座席表・アクセスを調べる</a>
+    </div>`;
+  el.style.display = 'block';
+}
+
 function renderVenueCategorySummary() {
 const labelEl = document.getElementById('venue-stats-label');
 if (labelEl) labelEl.textContent = selectedVenueInfo ? 'この場所の開催回数' : '全ライブ開催回数';
@@ -1247,6 +1296,74 @@ function getSongTitleSet() {
   return set;
 }
 
+
+// ===== 第4回: お気に入り・最近見た公演・更新バッジ =====
+let favOnly = false;
+function loadFavorites() {
+  try { return JSON.parse(localStorage.getItem('lldb_favorites_v1')) || { lives: [], songs: [] }; } catch (e) { return { lives: [], songs: [] }; }
+}
+function saveFavorites(f) { try { localStorage.setItem('lldb_favorites_v1', JSON.stringify(f)); } catch (e) {} }
+function favLiveKey(rec) { return rec.date + '|' + rec.venue; }
+function isFavLive(rec) { return loadFavorites().lives.includes(favLiveKey(rec)); }
+function toggleFavOnly(btn) {
+  favOnly = !favOnly;
+  if (btn) btn.classList.toggle('active', favOnly);
+  applyFilters();
+}
+function toggleFavLive(date, venue, btn) {
+  const f = loadFavorites();
+  const k = date + '|' + venue;
+  const i = f.lives.indexOf(k);
+  if (i >= 0) f.lives.splice(i, 1); else f.lives.push(k);
+  saveFavorites(f);
+  if (btn) { btn.classList.toggle('fav-on', i < 0); btn.textContent = i < 0 ? '★' : '☆'; }
+  if (favOnly) applyFilters();
+  const homeEl = document.getElementById('tab-home');
+  if (homeEl && homeEl.style.display !== 'none') renderHome();
+}
+function isFavSong(title) { return loadFavorites().songs.includes(title); }
+function toggleFavSong(title, btn) {
+  const f = loadFavorites();
+  const i = f.songs.indexOf(title);
+  if (i >= 0) f.songs.splice(i, 1); else f.songs.push(title);
+  saveFavorites(f);
+  if (btn) { btn.classList.toggle('fav-on', i < 0); btn.textContent = i < 0 ? '★ お気に入り' : '☆ お気に入り'; }
+}
+function pushRecentLive(rec) {
+  try {
+    let arr = JSON.parse(localStorage.getItem('lldb_recent_lives')) || [];
+    arr = arr.filter(x => !(x.date === rec.date && x.venue === rec.venue));
+    arr.unshift({ date: rec.date, venue: rec.venue });
+    localStorage.setItem('lldb_recent_lives', JSON.stringify(arr.slice(0, 10)));
+  } catch (e) {}
+}
+function getRecentLives() {
+  try { return JSON.parse(localStorage.getItem('lldb_recent_lives')) || []; } catch (e) { return []; }
+}
+let newLivesCache = [];
+function checkNewLives() {
+  try {
+    const maxDate = allLiveRecords.reduce((m, r) => r.date > m ? r.date : m, '');
+    const seen = JSON.parse(localStorage.getItem('lldb_seen_state') || 'null');
+    if (!seen) {
+      localStorage.setItem('lldb_seen_state', JSON.stringify({ maxDate, count: allLiveRecords.length }));
+      newLivesCache = [];
+      return;
+    }
+    newLivesCache = allLiveRecords.filter(r => r.date > seen.maxDate);
+    const badge = document.getElementById('home-badge');
+    if (badge) badge.style.display = newLivesCache.length > 0 ? 'block' : 'none';
+  } catch (e) {}
+}
+function markLivesSeen() {
+  try {
+    const maxDate = allLiveRecords.reduce((m, r) => r.date > m ? r.date : m, '');
+    localStorage.setItem('lldb_seen_state', JSON.stringify({ maxDate, count: allLiveRecords.length }));
+    const badge = document.getElementById('home-badge');
+    if (badge) badge.style.display = 'none';
+  } catch (e) {}
+}
+
 function applyFilters() {
   const songFilterInput = document.getElementById('song-filter-input');
   let songFilterValue = songFilterInput.value;
@@ -1337,6 +1454,7 @@ function applyFilters() {
     safeTrackEvent('search', { search_term: filters.search, search_category: 'live_search' });
   }
 
+  if (favOnly) { const favSet = new Set(loadFavorites().lives); filteredRecords = filteredRecords.filter(r => favSet.has(favLiveKey(r))); }
   renderLiveList(filteredRecords);
 }
 
@@ -1369,7 +1487,9 @@ function renderLiveList(records) {
     card.className = 'card-base live-card cursor-pointer hover:shadow-md transition bg-white';
     card.dataset.year = rec.date.slice(0, 4);
     card.dataset.month = rec.date.slice(5, 7);
+    const favOn = isFavLive(rec);
     card.innerHTML = `
+      <button class="fav-star ${favOn ? 'fav-on' : ''}" aria-label="お気に入り" onclick="event.stopPropagation(); toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)">${favOn ? '★' : '☆'}</button>
       <div class="live-card-label ${labelType}">${labelText}</div>
       <div class="flex items-center gap-2 mt-1">
           <p class="text-gray-500 font-medium text-xs">${rec.date} (${rec.dayOfWeek})</p>
@@ -1395,6 +1515,7 @@ function showLiveDetail(rec) {
   safeTrackEvent('select_content', { content_type: 'live_detail', item_id: rec.date, item_name: rec.tourName });
 
   lastScrollPosition = document.getElementById('app').scrollTop;
+  pushRecentLive(rec);
 
   document.body.classList.add('detail-view');
   currentDisplayingRecord = rec;
@@ -1711,6 +1832,7 @@ function showLiveDetail(rec) {
     <div class="sheet-grab"></div>
     <div class="sheet-header" id="sheet-header">
       <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
+      <button class="sheet-fav-btn ${isFavLive(rec) ? 'fav-on' : ''}" onclick="toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)">${isFavLive(rec) ? '★' : '☆'}</button>
       <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
     </div>
     <div id="detail-header-area" class="pt-3 cursor-pointer">
@@ -1946,11 +2068,34 @@ function renderHome() {
     nextHtml = `<button class="home-next-live" onclick="showLiveDetailByDate('${latest.date}', '${latest.venue.replace(/'/g, "\\'")}')"><span class="home-next-days">直近</span><span>${latest.date} ${latest.tourName}<br><small>${venueEraName(latest.venue, latest.date)}</small></span></button>`;
   }
 
+  let newHtml = '';
+  if (newLivesCache.length > 0) {
+    newHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">🆕 新しい公演が追加されたよ</h3>` +
+      newLivesCache.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') + `</div>`;
+  }
+  const favs = loadFavorites();
+  const favLives = favs.lives.map(k => { const [d, v] = k.split('|'); return allLiveRecords.find(r => r.date === d && r.venue === v); }).filter(Boolean);
+  let favHtml = '';
+  if (favLives.length > 0 || favs.songs.length > 0) {
+    favHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">⭐ お気に入り</h3>` +
+      favLives.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') +
+      favs.songs.slice(0, 5).map(t => `<button class="home-anniv-item" onclick="selectSong('${t.replace(/'/g, "\\'")}')"><span>🎵 ${t}</span></button>`).join('') + `</div>`;
+  }
+  const recents = getRecentLives().map(x => allLiveRecords.find(r => r.date === x.date && r.venue === x.venue)).filter(Boolean);
+  let recentHtml = '';
+  if (recents.length > 0) {
+    recentHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">🕘 最近見た公演</h3>` +
+      recents.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') + `</div>`;
+  }
+
   el.innerHTML = `
+    ${newHtml}
     <div class="card-base bg-white mb-3">
       <h3 class="home-section-title">🎉 今日は何の日？</h3>
       ${annivHtml}
     </div>
+    ${favHtml}
+    ${recentHtml}
     <div class="card-base bg-white mb-3">
       <h3 class="home-section-title">🎫 ${future ? '次のライブ' : 'いちばん新しい公演'}</h3>
       ${nextHtml}
@@ -1967,12 +2112,14 @@ function renderHome() {
         <button class="home-link" onclick="requestSwitchApp('songHelper')">🎧 SongHelper</button>
         <button class="home-link" onclick="requestSwitchApp('history')">💖 あなたの年表</button>
       </div>
+      <p class="home-hint">💡 ランキングの見出しをダブルタップすると、何か起きるかも…？</p>
     </div>
     <div class="card-base bg-white mb-3">
       <h3 class="home-section-title">📝 更新履歴</h3>
       <button class="home-anniv-item" onclick="requestOpenAbout()"><span>Love Like DataBase の更新履歴を見る</span></button>
     </div>`;
   lucide.createIcons();
+  if (newLivesCache.length > 0) { markLivesSeen(); }
 }
 
 function showLiveDetailByDate(date, venue) {
@@ -2110,6 +2257,7 @@ function selectVenue(fullVenueName) {
   renderVenueRanking();
 renderVenueLiveCountChart();
 renderVenueCategorySummary();
+renderVenueFacts();
 document.getElementById('venue-show-setlist-btn').style.display = 'inline-block';
 }
 
@@ -2125,6 +2273,7 @@ function selectRegion(regionName) {
   renderVenueRanking();
 renderVenueLiveCountChart();
 renderVenueCategorySummary();
+renderVenueFacts();
 document.getElementById('venue-show-setlist-btn').style.display = 'inline-block';
 }
 

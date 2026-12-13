@@ -214,6 +214,8 @@ color: var(--text);
         .gs-panel { background: #fff; width: 100%; max-width: 560px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin-top: 48px; }
         .gs-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
         #gs-input { flex: 1; font-size: 16px; outline: none; border: none; background: transparent; }
+        .gs-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
+        .gs-chip { font-size: 12px; font-weight: 700; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 99px; padding: 6px 12px; }
         .gs-clear { width: 28px; height: 28px; border-radius: 99px; background: #E2E8F0; color: #64748B; display: flex; align-items: center; justify-content: center; flex: none; }
         .gs-close-text { color: #E63946; font-size: 14px; font-weight: 700; padding: 6px 4px; flex: none; }
         .gs-close { padding: 6px; color: #64748b; }
@@ -1608,6 +1610,28 @@ const modal = document.getElementById('mylldb-modal');
         // ===== ★B4 全画面共通検索 =====
         let gsIndex = null;
         let gsLoading = false;
+        function gsHistory() {
+            try { return JSON.parse(localStorage.getItem('lldb_gs_history')) || []; } catch (e) { return []; }
+        }
+        function gsSaveHistory(q) {
+            if (!q) return;
+            try {
+                let arr = gsHistory().filter(x => x !== q);
+                arr.unshift(q);
+                localStorage.setItem('lldb_gs_history', JSON.stringify(arr.slice(0, 8)));
+            } catch (e) {}
+        }
+        function gsRenderHistory() {
+            const hist = gsHistory();
+            if (!hist.length) return '<p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p>';
+            return '<p class="gs-hint">最近の検索</p><div class="gs-chips">' + hist.map(h => `<button class="gs-chip" onclick="gsUseHistory('${h.replace(/'/g, "\\'")}')">${h}</button>`).join('') + '</div>';
+        }
+        function gsUseHistory(q) {
+            const inp = document.getElementById('gs-input');
+            inp.value = q;
+            document.getElementById('gs-clear').style.display = 'flex';
+            inp.dispatchEvent(new Event('input'));
+        }
         function openGlobalSearch() {
             const el = document.getElementById('global-search');
             el.style.display = 'flex';
@@ -1619,7 +1643,7 @@ const modal = document.getElementById('mylldb-modal');
             const inp = document.getElementById('gs-input');
             inp.value = '';
             document.getElementById('gs-clear').style.display = 'none';
-            document.getElementById('gs-results').innerHTML = '<p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p>';
+            document.getElementById('gs-results').innerHTML = gsRenderHistory();
             inp.focus();
         }
         function closeGlobalSearch() {
@@ -1654,7 +1678,7 @@ const modal = document.getElementById('mylldb-modal');
             const q = e.target.value.trim().toLowerCase();
             const resEl = document.getElementById('gs-results');
             if (!gsIndex) { resEl.innerHTML = '<p class="gs-hint">読み込み中...</p>'; return; }
-            if (!q) { resEl.innerHTML = '<p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p>'; return; }
+            if (!q) { resEl.innerHTML = gsRenderHistory(); return; }
             const songs = gsIndex.songs.filter(t => t.toLowerCase().includes(q)).slice(0, 6);
             const lives = gsIndex.lives.filter(r => (r.tourName + r.date + r.venue).toLowerCase().includes(q)).slice(0, 6);
             const venues = gsIndex.venues.filter(v => v.key.toLowerCase().includes(q)).slice(0, 6);
@@ -1677,9 +1701,9 @@ const modal = document.getElementById('mylldb-modal');
             }
             resEl.innerHTML = html;
         });
-        function gsGoSong(t) { closeGlobalSearch(); openLiveRoute('#/song/' + encodeURIComponent(t)); }
-        function gsGoLive(date, venue) { closeGlobalSearch(); openLiveRoute(`#/live/${date}/${encodeURIComponent(venue)}`); }
-        function gsGoVenue(key) { closeGlobalSearch(); openLiveRoute('#/venue/' + encodeURIComponent(key)); }
+        function gsGoSong(t) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/song/' + encodeURIComponent(t)); }
+        function gsGoLive(date, venue) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute(`#/live/${date}/${encodeURIComponent(venue)}`); }
+        function gsGoVenue(key) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/venue/' + encodeURIComponent(key)); }
     </script>
 </body>
 </html>
