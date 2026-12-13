@@ -425,14 +425,15 @@
                 padding: 12px 1px;
             }
             th:nth-child(2), td:nth-child(2) { 
-                width: 35.3%; 
+                width: 31.3%; 
                 font-size: var(--fs-sm); 
                 line-height: 1.4;
             }
             th:nth-child(3), td:nth-child(3) { 
-                width: 19%; 
+                width: 23%; 
                 font-weight: bold;
             }
+            .views-number { font-size: var(--fs-sm); white-space: nowrap; }
             th:nth-child(4), td:nth-child(4) { 
                 width: 13%; 
                 font-size: var(--fs-caption); 
@@ -585,7 +586,9 @@
             margin: 0 auto 10px auto;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
+    
+.filter-option, .compare-toggle-btn { min-height: 44px; }
+</style>
 </head>
 <body>
 
@@ -896,7 +899,7 @@ try {
             // 4. 最新データで再描画
             processAndDisplay(json);
         } catch (e) {
-            document.getElementById('error').textContent = "通信エラーが発生しました: " + e.message;
+            document.getElementById('error').textContent = "通信でうまくいかなかったみたい: " + e.message;
             document.getElementById('error').style.display = 'block';
             document.getElementById('loading').style.display = 'none';
             
@@ -1210,7 +1213,7 @@ updateStickyOffset();
             }
         } catch(e) {
             console.error("グラフ描画エラー:", e);
-            document.getElementById('graphLoading').textContent = "エラーが発生しました";
+            document.getElementById('graphLoading').textContent = "うまく表示できなかったみたい";
         }
     }
 
@@ -1246,7 +1249,7 @@ try {
     }
 } catch(e) {
     console.error("比較グラフ取得エラー:", e);
-    document.getElementById('graphLoading').textContent = "エラーが発生しました";
+    document.getElementById('graphLoading').textContent = "うまく表示できなかったみたい";
     return;
 }
 
