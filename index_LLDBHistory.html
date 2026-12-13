@@ -907,8 +907,17 @@
                           const safeName = liveName.replace(/'/g, "\\'");
                           liveHtml += `<div class="event-chip chip-live cursor-pointer active:scale-95 transition-transform" onclick="requestSearchInLive('${safeName}')">${liveName}</div>`; 
                         });
-                    eventsMap[key].singles.forEach(s => { cdHtml += `<div class="event-chip chip-single">S: ${s}</div>`; });
-                    eventsMap[key].albums.forEach(a => { cdHtml += `<div class="event-chip chip-album">Al: ${a}</div>`; });
+                    const monthItems = (allData.listData || []).filter(it => { if (!it.releaseDate) return false; const dd = new Date(it.releaseDate); return `${dd.getFullYear()}-${dd.getMonth() + 1}` === key; });
+                    const chipFor = (label, cls) => {
+                        const plain = label.replace(/^\[\d+\]/, '').trim();
+                        let matched = monthItems.filter(it => it.title && (it.title === plain || plain.includes(it.title) || it.title.includes(plain)));
+                        if (matched.length === 0) matched = monthItems;
+                        if (matched.length === 0) return `<div class="event-chip ${cls}">${label}</div>`;
+                        const dj = JSON.stringify(matched).replace(/"/g, '&quot;');
+                        return `<div class="event-chip ${cls} cursor-pointer active:scale-95 transition-transform" onclick="openModal(this)" data-items="${dj}">${label}</div>`;
+                    };
+                    eventsMap[key].singles.forEach(sg => { cdHtml += chipFor('S: ' + sg, 'chip-single'); });
+                    eventsMap[key].albums.forEach(al => { cdHtml += chipFor('Al: ' + al, 'chip-album'); });
                 }
 
                 const yearDisplay = (y !== prevYear) ? `<span class="text-xs font-bold block text-gray-500">${y}</span>` : '';
