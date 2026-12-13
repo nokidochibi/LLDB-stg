@@ -27,10 +27,51 @@
            1. Base & Theme Colors
            ========================================= */
         :root {
-            --bg-color: #F8F9FA;
-            --main-orange: #F4A261;
-            --main-pink: #ec4899;
-            --bubble-color: #F4A261;
+            /* カラーパレット（A1: 全ファイル共通トークン） */
+            --brand: #E63946;        /* メインの赤（主ボタン・強調） */
+            --brand-dark: #C1273B;   /* hover */
+            --brand-light: #FDECEC;  /* 薄い背景 */
+            --brand-ring: #F5B5BC;   /* フォーカスリング */
+            --pink: #FF69B4;         /* aikoピンク */
+            --app-live: #E63946;     /* アプリ識別色: Live */
+            --app-trends: #1D3557;   /* アプリ識別色: Trends */
+            --app-song: var(--app-song);     /* アプリ識別色: Song Helper */
+            --app-song-dark: #EA580C;
+            --app-song-light: #FFF7ED;
+            --app-history: #2A9D8F;  /* アプリ識別色: History */
+            --type-pop: #FF6B6B;     /* 種別: Pop */
+            --type-rock: #54A0FF;    /* 種別: Rock */
+            --type-aloha: #FFC048;   /* 種別: Aloha */
+            --type-event: #B2BEC3;   /* 種別: Event */
+            --success: #1F7A6F;      /* 成功・同期中 */
+            --success-dark: #4D7C0F;
+            --success-light: #E0F2F1;
+            --success-ring: #BEF264;
+            --warning: #D97706;      /* 注意 */
+            --warning-dark: #854D0E;
+            --warning-light: #FEFCE8;
+            --warning-ring: #FEF08A;
+            --error: #B4232A;        /* エラー（ブランド赤より暗く、文言と併用） */
+            --error-light: #FEF2F2;
+            --info: #0284C7;         /* 情報・リンク */
+            --info-light: #F0F9FF;
+            --info-ring: #BAE6FD;
+            --bg: var(--bg);
+            --surface: var(--surface);
+            --surface-muted: #F1F5F9;
+            --surface-faint: #F8FAFC;
+            --text: var(--text);
+            --text-strong: #1E293B;
+            --text-sub: var(--text-sub);
+            --text-muted: #64748B;
+            --text-faint: #94A3B8;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            /* 旧トークン名（互換用エイリアス） */
+            --bg-color: var(--bg);
+            --main-orange: var(--app-song);
+            --main-pink: var(--pink);
+            --bubble-color: var(--app-song);
             --nav-height: 85px;
         }
         body { 
@@ -57,9 +98,9 @@
         }
         .animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
         .highlight-text {
-            color: #ea580c;
+            color: var(--app-song-dark);
             font-weight: bold;
-            background-color: #fff7ed;
+            background-color: var(--app-song-light);
             padding: 0 2px;
             border-radius: 2px;
         }
@@ -75,14 +116,14 @@
         .bubble-left::before {
             content: ""; position: absolute; top: 10px; left: -8px; width: 0; height: 0;
             border-style: solid; border-width: 6px 10px 6px 0;
-            border-color: transparent #ffffff transparent transparent;
+            border-color: transparent var(--surface) transparent transparent;
         }
         /* =========================================
            2. Footer & Tabs
            ========================================= */
         footer {
             background-color: white;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid var(--border);
             position: fixed; 
             bottom: 0; 
             width: 100%; 
@@ -97,7 +138,7 @@
         #search-form {
             padding: 10px 14px;
             background-color: rgba(255,255,255,0.98);
-            border-bottom: 1px solid #f3f4f6;
+            border-bottom: 1px solid var(--surface-muted);
             transition: height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
             overflow: hidden;
         }
@@ -133,7 +174,7 @@
             justify-content: flex-start;
             padding-top: 12px;
             gap: 4px;
-            color: #94a3b8;
+            color: var(--text-faint);
             background-color: transparent;
             border: none;
             cursor: pointer;
@@ -145,16 +186,16 @@
         .tab-btn.active svg { stroke-width: 2.5px; }
         
         /* Dark Mode */
-        body.dark-mode { background-color: #0f172a; color: #e2e8f0; }
-        body.dark-mode footer { background-color: #1e293b; border-color: #334155; }
-        body.dark-mode #search-form { background-color: #1e293b; border-bottom-color: #334155; }
-        body.dark-mode .bubble-left { background-color: #334155; color: #f1f5f9; }
-        body.dark-mode .bubble-left::before { border-color: transparent #334155 transparent transparent; }
-        body.dark-mode .bg-gray-100 { background-color: #334155; }
+        body.dark-mode { background-color: #0f172a; color: var(--border); }
+        body.dark-mode footer { background-color: var(--text-strong); border-color: var(--text); }
+        body.dark-mode #search-form { background-color: var(--text-strong); border-bottom-color: var(--text); }
+        body.dark-mode .bubble-left { background-color: var(--text); color: var(--surface-muted); }
+        body.dark-mode .bubble-left::before { border-color: transparent var(--text) transparent transparent; }
+        body.dark-mode .bg-gray-100 { background-color: var(--text); }
         /* Shiritori Hints */
         .hint-btn {
             display: inline-flex; align-items: center; gap: 4px;
-            background-color: rgba(236, 72, 153, 0.1); color: #ec4899;
+            background-color: rgba(255, 105, 180, 0.1); color: var(--pink);
             font-size: 11px; font-weight: bold; padding: 6px 12px;
             border-radius: 9999px; margin-top: 8px; cursor: pointer;
             border: 1px solid rgba(236, 72, 153, 0.2); transition: all 0.2s;
@@ -165,11 +206,11 @@
             animation: fadeIn 0.3s ease-out;
         }
         .hint-item {
-            background-color: #334155; color: #e2e8f0;
+            background-color: var(--text); color: var(--border);
             padding: 6px 12px; border-radius: 8px; font-size: 12px;
-            cursor: pointer; border: 1px solid #475569; transition: background-color 0.2s;
+            cursor: pointer; border: 1px solid var(--text-sub); transition: background-color 0.2s;
         }
-        .hint-item:hover { background-color: #475569; }
+        .hint-item:hover { background-color: var(--text-sub); }
         /* Modal Transitions */
         .modal-enter { opacity: 0; transform: scale(0.95); }
         .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
@@ -536,7 +577,7 @@ let fullDataPromise = null; // ★追加: 起動時のデータ取得Promise（�
             });
 
             if (mode === 'shiritori') {
-                document.documentElement.style.setProperty('--bubble-color', '#ec4899');
+                document.documentElement.style.setProperty('--bubble-color', '#FF69B4');
             } else {
                 document.documentElement.style.setProperty('--bubble-color', '#F4A261');
             }
