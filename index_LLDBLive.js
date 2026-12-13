@@ -355,6 +355,7 @@ renderRecordsTab();
       // ★修正: 分析が終わったこのタイミングでフラグを立てる
       isFullDataLoaded = true;
       if (document.querySelector('.tab-item.active')?.dataset.tab === 'home') renderHome();
+      songTitleSetCache = null;
       if (pendingRoute) { const r = pendingRoute; pendingRoute = null; openRoute(r); }
       if (loadingEmojiInterval) {
           clearInterval(loadingEmojiInterval);
@@ -1234,7 +1235,7 @@ function scrollToCard(year, month) {
 
 let songTitleSetCache = null;
 function getSongTitleSet() {
-  if (songTitleSetCache) return songTitleSetCache;
+  if (songTitleSetCache && songTitleSetCache.size > 0) return songTitleSetCache;
   const set = new Set();
   allLiveRecords.forEach(rec => {
     (rec.setlist || []).forEach(s => {
@@ -1786,9 +1787,10 @@ function hideDetailView() {
 
   // 一覧はシートの下に残っているので、スクロール位置を保ったまま再描画だけする
   const appEl = document.getElementById('app');
-  const st = appEl.scrollTop;
+  const st = lastScrollPosition || 0;
   applyFilters();
   appEl.scrollTop = st;
+  requestAnimationFrame(() => { appEl.scrollTop = st; });
 
   const currentTab = document.querySelector('.tab-item.active').dataset.tab;
   notifyRoute('#/tab/' + currentTab);
