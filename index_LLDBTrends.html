@@ -451,6 +451,10 @@
         /* display: block から display: inline に変更し、改行されないように修正 */
         a small { color: var(--text-muted); font-size: var(--fs-sm); display: inline; }
         
+        .lldb-link { font-size: var(--fs-caption); font-weight: 700; color: var(--brand); background: var(--brand-light); border: 1px solid var(--brand-light); border-radius: var(--radius-full); padding: 2px 8px; margin-top: 3px; }
+        @media (min-width: 1024px) {
+            .tab-content { max-width: 1100px; margin: 0 auto; }
+        }
         .views-number {
             display: block;
             color: var(--accent-color);
@@ -1145,7 +1149,8 @@ updateStickyOffset();
                     }
 
                     // タグとタイトルを結合
-                    td.innerHTML = tagHtml + `<a href="${row.url}" target="_blank" style="display:inline;">${formatTitle(val, category)}</a>`;
+                    const songNameForLink = extractSongName(val, category);
+                    td.innerHTML = tagHtml + `<a href="${row.url}" target="_blank" style="display:inline;">${formatTitle(val, category)}</a>` + (songNameForLink ? `<br><button class="lldb-link" onclick="openLiveSong('${songNameForLink.replace(/'/g, "\\'")}')">🎵 LLDBで見る</button>` : '');
 
                 } else if (h.key === 'totalViews') {
                     const num = parseFloat(val)||0;
@@ -1459,6 +1464,18 @@ selectedUrls.forEach(url => {
     function closeGraphModal() {
         document.getElementById('graphModal').classList.remove('open');
         document.getElementById('noGraphData').style.display = 'none';
+    }
+
+    // ★B3: 動画タイトルから曲名を取り出す
+    function extractSongName(title, category) {
+        const formatted = formatTitle(title, category);
+        const m = formatted.match(/[『「]([^』」]+)[』」]/);
+        if (m) return m[1].trim();
+        return formatted.replace(/[『』「」]/g, '').trim();
+    }
+
+    function openLiveSong(song) {
+        try { window.parent.postMessage({ type: 'openLiveSong', song }, '*'); } catch (e) {}
     }
 
     function formatTitle(title, category) {
