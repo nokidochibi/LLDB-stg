@@ -17,7 +17,7 @@
 
     <link rel="icon" type="image/png" href="./icon.png">
     <link rel="apple-touch-icon" href="./icon.png">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Love Like DataBase","short_name":"LLDB","start_url":".","display":"standalone","background_color":"%23F8F8F8","theme_color":"%23ef4444","icons":[{"src":"./icon.png","sizes":"192x192%20512x512","type":"image/png"}]}'>
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Love Like DataBase","short_name":"LLDB","start_url":".","display":"standalone","background_color":"%23F8F8F8","theme_color":"%23E63946","icons":[{"src":"./icon.png","sizes":"192x192%20512x512","type":"image/png"}]}'>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -27,12 +27,51 @@
 
     <style>
         /* ==========================================================================
-           【0. GLOBAL】 ベーススタイル
-           ========================================================================== */
-        body {
-            font-family: 'Noto Sans JP', sans-serif;
-            background-color: #F8F9FA; /* Off-White for Hub */
-            color: #334155;
+ベーススタイル
+========================================================================== */
+/* カラーパレット（A1: 全ファイル共通トークン） */
+:root {
+--brand: #E63946; /* メインの赤（主ボタン・強調） */
+--brand-dark: #C1273B; /* hover */
+--brand-light: #FDECEC; /* 薄い背景 */
+--brand-ring: #F5B5BC; /* フォーカスリング */
+--pink: #FF69B4; /* aikoピンク */
+--app-live: #E63946; /* アプリ識別色: Live */
+--app-trends: #1D3557; /* アプリ識別色: Trends */
+--app-song: #F4A261; /* アプリ識別色: Song Helper */
+--app-history: #2A9D8F; /* アプリ識別色: History */
+--type-pop: #FF6B6B; /* 種別: Pop */
+--type-rock: #54A0FF; /* 種別: Rock */
+--type-aloha: #FFC048; /* 種別: Aloha */
+--type-event: #B2BEC3; /* 種別: Event */
+--success: #1F7A6F; /* 成功・同期中 */
+--warning: #D97706; /* 注意 */
+--error: #B4232A; /* エラー（ブランド赤より暗く、文言と併用） */
+--info: #0284C7; /* 情報・リンク */
+--bg: #F8F9FA;
+--surface: #FFFFFF;
+--text: #334155;
+--text-muted: #64748B;
+--text-faint: #94A3B8;
+--border: #E2E8F0;
+}
+.bg-brand { background-color: var(--brand);}
+.bg-brand-light { background-color: var(--brand-light);}
+.border-brand-light { border-color: var(--brand-ring);}
+.bg-app-live { background-color: var(--app-live);}
+.bg-app-trends { background-color: var(--app-trends);}
+.bg-app-song { background-color: var(--app-song);}
+.bg-app-history { background-color: var(--app-history);}
+.bg-info { background-color: var(--info);}
+.btn-primary { background-color: var(--brand); color: #fff;}
+.btn-primary:hover { background-color: var(--brand-dark);}
+.link-brand { color: var(--brand);}
+.link-brand:hover { color: var(--brand-dark);}
+.focus-brand:focus { outline: none; box-shadow: 0 0 0 2px var(--brand-ring); border-color: var(--brand);}
+body {
+font-family: 'Noto Sans JP', sans-serif;
+background-color: var(--bg); /* Off-White for Hub */
+color: var(--text);
             overflow: hidden;
             touch-action: pan-y pinch-zoom;
             -webkit-tap-highlight-color: transparent;
@@ -42,7 +81,7 @@
             position: fixed; top: 60px; left: 0; width: 100%; height: calc(100% - 60px);
             display: none; flex-direction: column;
             overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-            background-color: #F8F9FA; animation: fadeIn 0.3s ease-out;
+            background-color: var(--bg); animation: fadeIn 0.3s ease-out;
         }
         .app-screen.active { display: flex; }
         
@@ -115,7 +154,7 @@
     <div id="noren-menu">
         <div class="flex flex-col">
             <div class="noren-item" onclick="switchApp('live')">
-                <div class="noren-icon bg-[#E63946]"><i data-lucide="mic-2" class="w-6 h-6"></i></div>
+                <div class="noren-icon bg-app-live"><i data-lucide="mic-2" class="w-6 h-6"></i></div>
                 <div class="flex-1">
                     <div class="font-bold text-gray-800 text-lg">LLDB Live</div>
                     <div class="text-xs text-gray-400 mt-0.5">セトリ / 演奏回数 / 傾向</div>
@@ -124,7 +163,7 @@
             </div>
 
             <div class="noren-item" onclick="switchApp('trends')">
-                <div class="noren-icon bg-[#1D3557]"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+                <div class="noren-icon bg-app-trends"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
                 <div class="flex-1">
                     <div class="font-bold text-gray-800 text-lg">LLDB Trends</div>
                     <div class="text-xs text-gray-400 mt-0.5">Youtube再生数 / SNSフォロワー記録</div>
@@ -133,7 +172,7 @@
             </div>
 
             <div class="noren-item" onclick="switchApp('songHelper')">
-                <div class="noren-icon bg-[#F4A261]"><i data-lucide="music" class="w-6 h-6"></i></div>
+                <div class="noren-icon bg-app-song"><i data-lucide="music" class="w-6 h-6"></i></div>
                 <div class="flex-1">
                     <div class="font-bold text-gray-800 text-lg">LLDB Song Helper</div>
                     <div class="text-xs text-gray-400 mt-0.5">フレーズ/楽曲検索</div>
@@ -142,7 +181,7 @@
             </div>
 
             <div class="noren-item" onclick="switchApp('history')">
-                <div class="noren-icon bg-[#2A9D8F]"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
+                <div class="noren-icon bg-app-history"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
                 <div class="flex-1">
                     <div class="font-bold text-gray-800 text-lg">LLDB History</div>
                     <div class="text-xs text-gray-400 mt-0.5">わたしとaikoの人生年表</div>
@@ -151,7 +190,7 @@
             </div>
 
             <div class="noren-item" onclick="openMyLLDBModal()">
-                <div class="noren-icon bg-indigo-600"><i data-lucide="database" class="w-6 h-6"></i></div>
+                <div class="noren-icon bg-brand"><i data-lucide="database" class="w-6 h-6"></i></div>
                 <div class="flex-1">
                     <div class="font-bold text-gray-800 text-lg">My LLDB</div>
                     <div class="text-xs text-gray-400 mt-0.5">参戦記録 / データバックアップ</div>
@@ -160,7 +199,7 @@
             </div>
  
         <div class="noren-item bg-gray-50/50" onclick="openSetlistForm()">
-            <div class="noren-icon bg-blue-500"><i data-lucide="send" class="w-6 h-6"></i></div>
+            <div class="noren-icon bg-info"><i data-lucide="send" class="w-6 h-6"></i></div>
             <div class="flex-1">
                 <div class="font-bold text-gray-600 text-lg">セトリ投稿</div>
                 <div class="text-xs text-gray-400 mt-0.5">セトリの情報提供の協力（遠慮せず！）</div>
@@ -192,7 +231,7 @@
     </div>
   </div>
 
-    <header id="main-app-header" class="bg-[#E63946] text-white transition-colors duration-300">
+    <header id="main-app-header" class="bg-app-live text-white transition-colors duration-300">
         <h1 class="font-black text-[22px] tracking-wide flex-1 truncate pr-2" id="header-title"><span id="header-title-text">Love Like DataBase</span> <span id="display-version">vol. </span></h1>
         
         <button id="header-menu-btn" onclick="toggleNoren()" class="p-2 rounded-full hover:bg-white/20 transition active:scale-90 flex items-center justify-center w-10 h-10">
@@ -240,7 +279,7 @@
     <div id="mylldb-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeMyLLDBModal()">
           <div class="bg-white w-[95%] max-w-md rounded-xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" onclick="event.stopPropagation()">
         
-            <div class="bg-[#4F46E5] px-5 py-4 flex items-center justify-between">
+            <div class="bg-brand px-5 py-4 flex items-center justify-between">
               <div class="flex items-center gap-2 text-white">
                 <i data-lucide="database" class="w-5 h-5"></i>
                 <h2 class="font-bold text-lg">My LLDB 設定</h2>
@@ -269,11 +308,11 @@
           </p>
         
                 <div id="sync-setup-area" class="bg-indigo-50 rounded-lg p-4 border border-indigo-100 text-center">
-                    <button onclick="UserDataManager.generateSyncId()" class="w-full bg-[#4F46E5] text-white font-bold py-3 rounded-lg text-sm shadow hover:bg-indigo-600 transition flex items-center justify-center gap-2 mb-3">
+                    <button onclick="UserDataManager.generateSyncId()" class="w-full bg-brand text-white font-bold py-3 rounded-lg text-sm shadow hover:bg-brand transition flex items-center justify-center gap-2 mb-3">
                         <i data-lucide="key" class="w-4 h-4"></i>
                         LLDB IDを発行する
                     </button>
-                    <button onclick="document.getElementById('sync-input-area').classList.toggle('hidden')" class="text-xs text-[#4F46E5] underline hover:text-indigo-700">
+                    <button onclick="document.getElementById('sync-input-area').classList.toggle('hidden')" class="text-xs link-brand underline">
                         すでにIDを持っている方はこちら
                     </button>
         
@@ -347,7 +386,7 @@
     <div id="vote-modal" class="fixed inset-0 bg-black/60 z-[110] hidden items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeVoteModal()">
       <div class="bg-white w-[95%] max-w-md rounded-xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
         
-        <div class="bg-[#4F46E5] px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="bg-brand px-5 py-4 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2 text-white">
             <i data-lucide="crown" class="w-5 h-5"></i>
             <h2 class="font-bold text-lg">みんなの投票</h2>
@@ -367,35 +406,35 @@
           <form id="vote-form" class="space-y-4">
             <div class="card-base bg-white p-4 shadow-sm border border-gray-100">
               <label class="block text-sm font-bold text-gray-700 mb-2" id="label-q1">Q1. 読み込み中...</label>
-              <select id="vote-q1" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition">
+              <select id="vote-q1" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus-brand transition">
                 <option value="">選択してください</option>
               </select>
             </div>
             <div class="card-base bg-white p-4 shadow-sm border border-gray-100">
               <label class="block text-sm font-bold text-gray-700 mb-2" id="label-q2">Q2. 読み込み中...</label>
-              <select id="vote-q2" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition">
+              <select id="vote-q2" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus-brand transition">
                 <option value="">選択してください</option>
               </select></div>
             <div class="card-base bg-white p-4 shadow-sm border border-gray-100">
               <label class="block text-sm font-bold text-gray-700 mb-2" id="label-q3">Q3. 読み込み中...</label>
-              <select id="vote-q3" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition">
+              <select id="vote-q3" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus-brand transition">
                 <option value="">選択してください</option>
               </select></div>
             <div class="card-base bg-white p-4 shadow-sm border border-gray-100">
               <label class="block text-sm font-bold text-gray-700 mb-2" id="label-q4">Q4. 読み込み中...</label>
-              <select id="vote-q4" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition">
+              <select id="vote-q4" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus-brand transition">
                 <option value="">選択してください</option>
               </select></div>
             <div class="card-base bg-white p-4 shadow-sm border border-gray-100">
               <label class="block text-sm font-bold text-gray-700 mb-2" id="label-q5">Q5. 読み込み中...</label>
-              <select id="vote-q5" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition">
+              <select id="vote-q5" class="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus-brand transition">
                 <option value="">選択してください</option>
               </select></div>
           </form>
         </div>
 
         <div class="p-4 bg-white border-t border-gray-100 shrink-0 flex flex-col gap-2">
-          <button type="button" onclick="submitVote()" class="w-full bg-[#4F46E5] text-white font-bold py-3 rounded-xl text-sm shadow-md hover:bg-indigo-600 transition flex items-center justify-center gap-2">
+          <button type="button" onclick="submitVote()" class="w-full bg-brand text-white font-bold py-3 rounded-xl text-sm shadow-md hover:bg-brand transition flex items-center justify-center gap-2">
             <i data-lucide="send" class="w-4 h-4"></i>
             投票して保存する
           </button>
@@ -445,10 +484,10 @@
 
         // アプリ定義 (タイトル更新)
         const apps = {
-            'live': { title: 'Love Like DataBase', color: 'bg-[#E63946]' }, /* Red */
-            'trends': { title: 'LLDB Trends', color: 'bg-[#1D3557]' },       /* Navy */
-            'songHelper': { title: 'LLDB Song Helper', color: 'bg-[#F4A261]' }, /* Orange */
-            'history': { title: 'LLDB History', color: 'bg-[#2A9D8F]' }      /* Teal */
+            'live': { title: 'Love Like DataBase', color: 'bg-app-live' }, /* Red */
+            'trends': { title: 'LLDB Trends', color: 'bg-app-trends' },       /* Navy */
+            'songHelper': { title: 'LLDB Song Helper', color: 'bg-app-song' }, /* Orange */
+            'history': { title: 'LLDB History', color: 'bg-app-history' }      /* Teal */
         };
 
         // ==========================================================================
@@ -863,7 +902,7 @@
                     // ★追加: 投票編集ボタンを動的に追加
                     if (!document.getElementById('vote-edit-btn')) {
                         // 修正: onclickの中身を handleVoteBtnClick(this) に変更
-                        activeArea.insertAdjacentHTML('beforeend', `<button id="vote-edit-btn" onclick="handleVoteBtnClick(this)" class="w-full mt-3 bg-[#4F46E5] text-white font-bold py-3 rounded-lg text-sm shadow hover:bg-indigo-600 flex items-center justify-center gap-2 transition"><i data-lucide="crown" class="w-4 h-4"></i> みんなの投票に参加・編集</button>`);
+                        activeArea.insertAdjacentHTML('beforeend', `<button id="vote-edit-btn" onclick="handleVoteBtnClick(this)" class="w-full mt-3 bg-brand text-white font-bold py-3 rounded-lg text-sm shadow hover:bg-brand flex items-center justify-center gap-2 transition"><i data-lucide="crown" class="w-4 h-4"></i> みんなの投票に参加・編集</button>`);
                         if(typeof lucide !== 'undefined') lucide.createIcons();
                     }
                 } else {
