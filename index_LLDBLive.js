@@ -1730,7 +1730,6 @@ function showLiveDetail(rec) {
     <p class="text-center text-gray-400 mt-8 text-xs phrase-break">※注:今まさにあなたが見ているセトリ 間違いじゃないとは言い切れない🌸</p>`;
 
   document.getElementById('detail-header-area').onclick = hideDetailView;
-  document.getElementById('app').scrollTop = 0;
   lucide.createIcons(); 
 
   // ★追加: 読み込み中アニメーション（🌱→🌿→🌳）の開始
@@ -1791,6 +1790,7 @@ function hideDetailView() {
   applyFilters();
   appEl.scrollTop = st;
   requestAnimationFrame(() => { appEl.scrollTop = st; });
+  setTimeout(() => { appEl.scrollTop = st; }, 80);
 
   const currentTab = document.querySelector('.tab-item.active').dataset.tab;
   notifyRoute('#/tab/' + currentTab);
