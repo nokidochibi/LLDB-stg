@@ -7,16 +7,29 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzy7CNn83anQMEsvNxyK3zH
 const CACHE_KEY = 'lldb_data_v4_1_update_history_v6';
 const AIKO_BIRTH = new Date(1975, 10, 22); // 1975/11/22
 
-// 配色定義 (Maintenance: Change colors here)
+// 配色定義 (A1: 全ファイル共通パレット。CSS側の :root トークンと同値)
 const THEME_COLORS = {
-  POP:   '#FF6B6B', // 新色
-  ROCK:  '#54A0FF', // 新色
-  ALOHA: '#FFC048', // 新色
-  EVENT: '#B2BEC3', // 新色
-  PINK:  '#FF69B4', // aiko-pink (維持)
-  GRAY:  '#9CA3AF',
-  BG_GRAY: '#E5E7EB',
-  BG_GRAY_ALPHA: 'rgba(229, 231, 235, 0.8)'
+  BRAND: '#E63946',
+  BRAND_DARK: '#C1273B',
+  POP:   '#FF6B6B',
+  ROCK:  '#54A0FF',
+  ALOHA: '#FFC048',
+  EVENT: '#B2BEC3',
+  PINK:  '#FF69B4', // aiko-pink
+  SUCCESS: '#1F7A6F',
+  SUCCESS_LIGHT: '#E0F2F1',
+  WARNING: '#D97706',
+  ERROR: '#B4232A',
+  INFO: '#0284C7',
+  TEXT: '#334155',
+  TEXT_MUTED: '#64748B',
+  TEXT_FAINT: '#94A3B8',
+  BORDER: '#E2E8F0',
+  BORDER_STRONG: '#CBD5E1',
+  SURFACE_MUTED: '#F1F5F9',
+  GRAY:  '#94A3B8',
+  BG_GRAY: '#E2E8F0',
+  BG_GRAY_ALPHA: 'rgba(226, 232, 240, 0.8)'
 };
 
 // --- Global State ---
@@ -869,8 +882,8 @@ function renderHeatmap(setlist) {
      
      const isFuture = y > liveYear;
      const emptyStyle = isFuture 
-        ? "background-color: #d1d5db; color: transparent; cursor: default;" 
-        : "background-color: #f3f4f6; color: transparent; cursor: default;";
+        ? "background-color: #CBD5E1; color: transparent; cursor: default;" 
+        : "background-color: #F1F5F9; color: transparent; cursor: default;";
 
      html += `<div class="flex flex-col gap-px flex-1">`;
 
@@ -1338,7 +1351,7 @@ function showLiveDetail(rec) {
     // 修正: 高さは24pxのまま維持
     const containerStyle = 'position:relative; width:100%; height:24px; display:flex; flex-direction:column; justify-content:space-between; margin-top:0px; cursor:pointer;'; 
     // 修正: ライン7px
-    const lineStyle = 'width:100%; height:7px; background-color:#f3f4f6; border-radius:1px;';
+    const lineStyle = 'width:100%; height:7px; background-color:#F1F5F9; border-radius:1px;';
     
     // 修正: マーカー位置 (row * 8.5px)
     const topPos = row * 8.5; 
@@ -1477,10 +1490,10 @@ function showLiveDetail(rec) {
       tweetHtml = `
         <div class="mt-10 pt-8 border-t border-dashed border-gray-200">
            <h3 class="font-bold text-gray-700 text-lg mb-4 flex items-center gap-2 justify-start">
-             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" style="color: #000000;">
+             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" style="color: #334155;">
                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
              </svg>
-             <span style="color: #000000;">After Live</span>
+             <span style="color: #334155;">After Live</span>
            </h3>
 
            <div class="relative w-full flex justify-center" style="min-height: 200px;">
@@ -1975,8 +1988,8 @@ function renderUserCharts(allYearly, userYearly, cat, targetSong = null, breakdo
                 {
                     label: '未参戦 (全ライブ)',
                     data: years.map(y => Math.max(0, (allYearly[y] || 0) - (userYearly[y] || 0))),
-                    backgroundColor: 'rgba(229, 231, 235, 0.5)',
-                    borderColor: 'rgba(229, 231, 235, 1)',
+                    backgroundColor: 'rgba(226, 232, 240, 0.5)',
+                    borderColor: 'rgba(226, 232, 240, 1)',
                     borderWidth: 1,
                     borderRadius: 4,
                     stack: 'stack1',
@@ -3174,10 +3187,10 @@ function showAnniversaryModal(events) {
                     <div class="flex justify-center gap-3 mb-6">
                         ${imagesHtml}
                     </div>
-                    <div class="bg-[#EFF8F7] rounded-xl p-3 mb-5 flex justify-between items-center">
-                        <span class="text-xs font-bold text-[#4A8078]">当時のaiko</span>
+                    <div class="rounded-xl p-3 mb-5 flex justify-between items-center" style="background-color:${THEME_COLORS.SUCCESS_LIGHT}">
+                        <span class="text-xs font-bold" style="color:${THEME_COLORS.SUCCESS}">当時のaiko</span>
                         <div class="text-right">
-                            <div class="text-sm font-bold text-[#4A8078]">
+                            <div class="text-sm font-bold" style="color:${THEME_COLORS.SUCCESS}">
                                 ${ageY}歳${ageM}カ月${ageD}日
                             </div>
                             <div class="text-[10px] text-gray-400 font-mono">
@@ -3878,7 +3891,7 @@ function renderSongDetailCharts(songName, currentYear, prevYear) {
       return true;
     },
     // ★ 今のライブの年（currentYear）の数字だけオレンジ色にする
-    color: (ctx) => years[ctx.dataIndex] === currentYear ? '#f97316' : 'gray',
+    color: (ctx) => years[ctx.dataIndex] === currentYear ? THEME_COLORS.WARNING : 'gray',
     anchor: 'end', 
     align: 'end', 
     offset: -2,
