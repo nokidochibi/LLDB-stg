@@ -82,10 +82,30 @@
             --nav-height: 85px;
             --sticky-offset: 0px;
             --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            /* タイポグラフィ（A2: 全ファイル共通） */
+            --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Segoe UI', sans-serif;
+            --fs-micro: 10px;
+            --fs-caption: 11px;
+            --fs-xs: 12px;
+            --fs-sm: 13px;
+            --fs-base: 15px;
+            --fs-md: 16px;
+            --fs-lg: 18px;
+            --fs-xl: 22px;
+            --fs-2xl: 28px;
+            --lh-tight: 1.3;
+            --lh-base: 1.6;
+
         }
+        .tnum { font-variant-numeric: tabular-nums; }
+        .phrase-break { word-break: auto-phrase; }
+
 
         body {
-            font-family: 'Noto Sans JP', sans-serif;
+            font-family: var(--font-sans);
+            line-height: var(--lh-base);
+            word-break: auto-phrase;
+            overflow-wrap: break-word;
             margin: 0;
             padding: 0;
             background-color: var(--bg-color);
@@ -94,7 +114,7 @@
             padding-bottom: calc(var(--nav-height) + 20px + env(safe-area-inset-bottom));
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
-            font-size: 16px; /* Base font size */
+            font-size: var(--fs-md); /* Base font size */
         }
 
         /* =========================================
@@ -150,7 +170,7 @@
             font-weight: bold;
             cursor: pointer;
             transition: all 0.2s ease;
-            font-size: 0.85em;
+            font-size: var(--fs-sm);
         }
         .filter-option.selected {
             background-color: var(--accent-color);
@@ -176,7 +196,7 @@
             display: flex;
         }
         .compare-hint-text {
-            font-size: 11px;
+            font-size: var(--fs-caption);
             font-weight: 700;
             color: var(--warning-dark);
             line-height: 1.4;
@@ -185,7 +205,7 @@
             background-color: var(--warning);
             color: var(--surface);
             font-weight: 900;
-            font-size: 13px;
+            font-size: var(--fs-sm);
             padding: 10px 16px;
             border-radius: 12px;
             border: none;
@@ -202,7 +222,7 @@
             background-color: var(--warning);
         }
         .compare-toggle-btn {
-            font-size: 10px;
+            font-size: var(--fs-micro);
             font-weight: 900;
             padding: 3px 2px;
             border-radius: 6px;
@@ -246,7 +266,7 @@
             position: absolute;
             top: -22px;
             right: 8px;
-            font-size: 0.7em;
+            font-size: var(--fs-caption);
             color: var(--text-muted);
             z-index: 2;
             font-family: monospace;
@@ -282,7 +302,7 @@
             font-weight: bold;
             cursor: pointer;
             text-align: center !important; /* 強制的に中央揃え */
-            line-height: 1.3;
+            line-height: var(--lh-tight);
             padding: 12px 2px;
             
             border-bottom: 2px solid rgba(29, 53, 87, 0.15); 
@@ -291,11 +311,12 @@
             top: var(--sticky-offset);
             z-index: 40;
         }
-        th small { font-size: 0.85em; opacity: 0.8; font-weight: normal; display: block; }
+        th small { font-size: var(--fs-sm); opacity: 0.8; font-weight: normal; display: block; }
         
         th:first-child { border-top-left-radius: 12px; }
         th:last-child { border-top-right-radius: 12px; }
         td {
+            font-variant-numeric: tabular-nums;
             padding: 10px 4px;
             border-bottom: 1px solid var(--surface-muted);
             word-break: break-word;
@@ -328,8 +349,8 @@
         th:nth-child(1), td:nth-child(1) { white-space: nowrap; }
         /* PC (>= 1025px): 公開日12.5% → 1列目約8.3% (2/3) */
         @media (min-width: 1025px) {
-            th { font-size: 0.9em; }
-            td { font-size: 1em; }
+            th { font-size: var(--fs-sm); }
+            td { font-size: var(--fs-base); }
             th:nth-child(1), td:nth-child(1) { width: 8.3%; text-align: center; font-weight: bold; color: var(--text-faint); padding: 12px 1px; }
             th:nth-child(2), td:nth-child(2) { width: 39.2%; text-align: left; padding-right: 15px; }
             th:nth-child(3), td:nth-child(3) { width: 15%; text-align: right; font-weight: bold; padding: 0 10px; }
@@ -340,8 +361,8 @@
         /* Tablet & Mobile Landscape (max 1024px): 公開日10% → 1列目約6.7% (2/3) */
         @media (max-width: 1024px) {
             .table-container { margin: 25px 2px 0 2px; }
-            th { font-size: 0.8em; padding: 8px 1px; }
-            td { font-size: 0.9em; }
+            th { font-size: var(--fs-xs); padding: 8px 1px; }
+            td { font-size: var(--fs-sm); }
             
             th:nth-child(1), td:nth-child(1) { 
                 width: 6.7%; 
@@ -370,20 +391,20 @@
         }
         /* Mobile Portrait (max 480px): 公開日13% → 1列目約8.7% (2/3) */
         @media (max-width: 480px) {
-            th { font-size: 11px; padding: 12px 1px; }
-            td { font-size: 12px; padding: 8px 1px; }
+            th { font-size: var(--fs-caption); padding: 12px 1px; }
+            td { font-size: var(--fs-xs); padding: 8px 1px; }
             th:nth-child(1), td:nth-child(1) { 
                 width: 8.7%; 
                 text-align: center; 
                 font-weight: bold; 
                 color: var(--text-faint); 
-                font-size: 11px; 
+                font-size: var(--fs-caption); 
                 text-overflow: clip; 
                 padding: 12px 1px;
             }
             th:nth-child(2), td:nth-child(2) { 
                 width: 35.3%; 
-                font-size: 13px; 
+                font-size: var(--fs-sm); 
                 line-height: 1.4;
             }
             th:nth-child(3), td:nth-child(3) { 
@@ -392,7 +413,7 @@
             }
             th:nth-child(4), td:nth-child(4) { 
                 width: 13%; 
-                font-size: 11px; 
+                font-size: var(--fs-caption); 
             }
             th:nth-child(5), td:nth-child(5) { width: 12%; text-align: center; }
             th:nth-child(6), td:nth-child(6) { width: 12%; text-align: center; }
@@ -404,7 +425,7 @@
         /* セル内装飾 */
         a { color: var(--text-main); text-decoration: none; display: block; }
         /* display: block から display: inline に変更し、改行されないように修正 */
-        a small { color: var(--text-muted); font-size: 0.85em; display: inline; }
+        a small { color: var(--text-muted); font-size: var(--fs-sm); display: inline; }
         
         .views-number {
             display: block;
@@ -413,7 +434,7 @@
             text-decoration: underline;
             text-decoration-color: rgba(29, 53, 87, 0.3);
             font-weight: bold;
-            font-size: 1.1em; /* ★ここを追加 (サイズを1.1倍に) */
+            font-size: var(--fs-md); /* ★ここを追加 (サイズを1.1倍に) */
         }
         .views-graph-container {
             width: 100%; height: 4px; background-color: var(--surface-muted); border-radius: 2px; margin-top: 3px; overflow: hidden;
@@ -424,7 +445,7 @@
         .emoji-number-container {
             display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;
         }
-        .emoji { font-size: 1.1em; margin-bottom: 0px; line-height: 1; }
+        .emoji { font-size: var(--fs-md); margin-bottom: 0px; line-height: 1; }
         .number-value { display: block; }
 
         /* ★ カテゴリタグ用スタイル */
@@ -432,7 +453,7 @@
             display: inline-block;
             padding: 2px 5px;
             border-radius: 4px;
-            font-size: 10px;
+            font-size: var(--fs-micro);
             font-weight: bold;
             color: var(--surface);
             margin-right: 4px;
@@ -519,13 +540,13 @@
         }
         .close {
             position: absolute; top: 10px; right: 15px;
-            color: var(--text-faint); font-size: 28px; font-weight: bold; cursor: pointer;
+            color: var(--text-faint); font-size: var(--fs-2xl); font-weight: bold; cursor: pointer;
         }
         .graph-title {
-            text-align: center; font-size: 1.1em; color: var(--text-main);
+            text-align: center; font-size: var(--fs-md); color: var(--text-main);
             margin-bottom: 20px; font-weight: bold; padding-right: 20px;
         }
-        #loading, #error { text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9em; }
+        #loading, #error { text-align: center; padding: 40px; color: var(--text-muted); font-size: var(--fs-sm); }
         #error { color: var(--error); }
 
         .follower-card {
