@@ -1172,6 +1172,16 @@ function venueDisplayHtml(rec) {
   if (!info || era === info.current) return `${era} (${rec.region})`;
   return `${era} <span class="venue-current-name">現・${info.current}</span> (${rec.region})`;
 }
+function venueChainHtml(rec) {
+  const info = VENUE_ERAS[normalizeVenue(rec.venue, rec.date)];
+  if (!info) return '';
+  const names = [info.base];
+  if (info.formal) names.push(info.formal);
+  info.eras.forEach(e => names.push(e[1]));
+  const uniq = [...new Set(names)];
+  if (uniq.length <= 1) return '';
+  return `<p class="text-xs text-gray-500 mt-1">${uniq.join(' / ')}</p>`;
+}
 function venueSearchText(venue) {
   venue = normalizeVenue(venue, null);
   const info = VENUE_ERAS[venue];
@@ -1220,6 +1230,7 @@ function scrollToCard(year, month) {
 
 function applyFilters() {
   const songFilterInput = document.getElementById('song-filter-input');
+  const songExact = songFilterInput.value.includes('※楽曲タブから選択');
   let songFilterValue = songFilterInput.value;
   // ★修正: 環境によって文字化けしないよう、全角・半角それぞれ明示的に指定して確実に消去する
   songFilterValue = songFilterValue.replace(' ※楽曲タブから選択', '').replace(' ※楽曲タブから選択', '').replace('※楽曲タブから選択', '').replace('（楽曲タブから選択）', '').replace('(メドレー除外)', '').trim();
@@ -1234,6 +1245,7 @@ function applyFilters() {
     region: document.getElementById('region-select').value,
     song: songFilterValue.toLowerCase(),
   };
+  const songHit = (clean) => songExact ? clean === filters.song : clean.includes(filters.song);
 
   const searchInputVal = document.getElementById('search-input').value.trim();
   const searchLower = searchInputVal.toLowerCase();
@@ -1260,7 +1272,7 @@ function applyFilters() {
     let songMatch = true;
     if (filters.song) {
         if (isMedleyIncluded) {
-            songMatch = rec.setlist.some(s => s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase().includes(filters.song));
+            songMatch = rec.setlist.some(s => songHit(s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase()));
         } else {
             let inMedley = false;
             let found = false;
@@ -1269,7 +1281,7 @@ function applyFilters() {
                 if (s === '__MEDLEY_END__') { inMedley = false; continue; }
                 if (inMedley) continue; 
                 const clean = s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase();
-                if (clean.includes(filters.song)) { found = true; break; }
+                if (songHit(clean)) { found = true; break; }
             }
             songMatch = found;
         }
@@ -1673,7 +1685,7 @@ function showLiveDetail(rec) {
         <span class="text-xs text-gray-500 font-medium">aiko ${aikoAge}歳${userAgeInfo}</span>
       </div>
       <div class="border-t my-3 border-gray-100"></div>
-      <p class="text-gray-500 text-xs font-semibold mb-1">会場</p><p class="font-bold text-lg text-gray-800">${venueDisplayHtml(rec)}</p>
+      <p class="text-gray-500 text-xs font-semibold mb-1">会場</p><p class="font-bold text-lg text-gray-800">${venueDisplayHtml(rec)}</p>${venueChainHtml(rec)}
     </div>
     ${attendanceHtml}
     
@@ -2652,7 +2664,7 @@ function renderVoteRanking(container, rankings) {
    // アコーディオンUI (全件表示)
     html += `
     <details class="card-base bg-white p-0 shadow-sm border border-gray-100 overflow-hidden group">
-      <summary class="flex items-center justify-between p-4 cursor-pointer list-none bg-white">
+      <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer list-none bg-white">
         <div class="text-sm font-bold text-gray-700 pr-2">
           <span class="text-aiko-red mr-1">Q${index + 1}.</span> ${q.title}
         </div>
@@ -2767,7 +2779,7 @@ function setupEventListeners() {
     ['search-input', 'tour-select', 'year-select', 'region-select'].forEach(id => document.getElementById(id).value = '');
     const songInput = document.getElementById('song-filter-input');
     songInput.value = '';
-    songInput.placeholder = '曲名で絞り込み（入力 or 楽曲タブで選択）';
+    songInput.placeholder = '曲名で絞り込み（入力／タブ選択）';
     updateSongFilterClearBtn();
     document.getElementById('attended-filter-toggle').checked = false;
     applyFilters();
