@@ -1392,7 +1392,7 @@ function applyFilters() {
     (r.shortTourName && r.shortTourName.toString().toLowerCase() === searchLower)
   );
 
-  const filteredRecords = allLiveRecords.filter(rec => {
+  let filteredRecords = allLiveRecords.filter(rec => {
     if (isAttendedOnly) {
        if (!userUserData.attendedLives || !userUserData.attendedLives[rec.date]) {
            return false;
@@ -1447,6 +1447,7 @@ function applyFilters() {
       (!filters.region || rec.region == filters.region);
   });
 
+  if (favOnly) { const favSet = new Set(loadFavorites().lives); filteredRecords = filteredRecords.filter(r => favSet.has(favLiveKey(r))); }
   document.getElementById('display-count').textContent = filteredRecords.length;
   document.getElementById('total-count').textContent = allLiveRecords.length;
   
@@ -1454,7 +1455,6 @@ function applyFilters() {
     safeTrackEvent('search', { search_term: filters.search, search_category: 'live_search' });
   }
 
-  if (favOnly) { const favSet = new Set(loadFavorites().lives); filteredRecords = filteredRecords.filter(r => favSet.has(favLiveKey(r))); }
   renderLiveList(filteredRecords);
 }
 
