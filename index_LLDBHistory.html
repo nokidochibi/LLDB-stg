@@ -266,7 +266,7 @@
             .disco-grid { width: 100%; } /* 画面幅いっぱい（横スクロール防止のため100%に変更） */
             
             /* ★修正: display: none はiOSでタップ領域ズレを起こすため、画面外へ飛ばして隠す */
-            #input-area, nav, #view-map .text-center { 
+            body:has(#content-area:not(.hidden)) #input-area, body:has(#content-area:not(.hidden)) nav, body:has(#content-area:not(.hidden)) #view-map .text-center { 
                 position: absolute !important; 
                 top: -9999px !important; 
                 opacity: 0 !important; 
@@ -746,7 +746,7 @@
             if (!allData) {
                 await loadingPromise;
                 if (!allData) {
-                    alert('データの読み込みに失敗しました。');
+                    alert('うまく読み込めなかったみたい。もう一度開いてみてね。');
                     document.getElementById('loading').classList.add('hidden');
                     return;
                 }
