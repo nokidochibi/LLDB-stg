@@ -1578,7 +1578,7 @@ function shareToX() {
 function copyShareText() {
   const text = document.getElementById('share-text').value;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast('シェア文をコピーしたよ'));
+    navigator.clipboard.writeText(text).then(() => showLiveToast('シェア文をコピーしたよ'));
   }
 }
 function shareNative() {
@@ -1637,7 +1637,7 @@ function runCompare(date, venue) {
 }
 function shareRecordsImage() {
   const attended = allLiveRecords.filter(r => userUserData.attendedLives && userUserData.attendedLives[r.date]);
-  if (attended.length === 0) { showToast('参戦記録がまだないよ'); return; }
+  if (attended.length === 0) { showLiveToast('参戦記録がまだないよ'); return; }
   const songCount = {};
   attended.forEach(r => liveSongSet(r).forEach(t => { songCount[t] = (songCount[t] || 0) + 1; }));
   const topSongs = Object.entries(songCount).sort((x, y) => y[1] - x[1]).slice(0, 3);
@@ -1673,7 +1673,7 @@ function shareRecordsImage() {
       a.href = URL.createObjectURL(blob);
       a.download = 'lldb-records.png';
       a.click();
-      showToast('画像を保存したよ');
+      showLiveToast('画像を保存したよ');
     }
   }, 'image/png');
 }
@@ -2184,7 +2184,7 @@ function openRoute(route, retry) {
     const rec = allLiveRecords.find(r => r.date === date && (!venue || r.venue === venue))
       || allLiveRecords.find(r => r.date === date);
     if (rec) showLiveDetail(rec);
-    else showToast('リンクの公演が見つからなかったよ');
+    else showLiveToast('リンクの公演が見つからなかったよ');
   } else if (kind === 'venue' && parts[1]) {
     const query = decodeURIComponent(parts.slice(1).join('/'));
     const keys = [...new Set(allLiveRecords.map(r => `${normalizeVenue(r.venue, r.date)} (${r.region})`))];

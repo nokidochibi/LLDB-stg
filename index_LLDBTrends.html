@@ -621,6 +621,11 @@
     .skeleton-card { border-radius: var(--radius-md); background: var(--surface); padding: 16px; margin-bottom: 12px; }
     .skeleton-line { height: 14px; border-radius: 6px; margin-bottom: 10px; background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s infinite; }
     @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    :root[data-theme="dark"] th { background-color: rgba(30, 41, 59, 0.92); color: var(--text); }
+    :root[data-theme="dark"] td { background-color: var(--surface); color: var(--text); }
+    :root[data-theme="dark"] tr:nth-child(even) td { background-color: var(--surface-faint); }
+    :root[data-theme="dark"] .table-container { background: var(--surface); }
 </style>
 </head>
 <body>
