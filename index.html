@@ -1553,6 +1553,7 @@ const modal = document.getElementById('mylldb-modal');
             else if (h === '#/history') switchApp('history');
             else if (/^#\/(live|song|venue|tab)\//.test(h)) openLiveRoute(h);
         }
+        window.addEventListener('hashchange', () => dispatchHashRoute());
         window.addEventListener('DOMContentLoaded', () => {
             dispatchHashRoute();
             const liveFrame = document.querySelector('#app-live iframe');

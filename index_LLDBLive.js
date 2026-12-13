@@ -355,6 +355,7 @@ renderRecordsTab();
       // ★修正: 分析が終わったこのタイミングでフラグを立てる
       isFullDataLoaded = true;
       if (document.querySelector('.tab-item.active')?.dataset.tab === 'home') renderHome();
+      if (pendingRoute) { const r = pendingRoute; pendingRoute = null; openRoute(r); }
       if (loadingEmojiInterval) {
           clearInterval(loadingEmojiInterval);
           loadingEmojiInterval = null;
@@ -1861,11 +1862,11 @@ function notifyRoute(route) {
 }
 
 // ★B6: ルートを開く（シェルからの指示・共有リンク）
+let pendingRoute = null;
 function openRoute(route, retry) {
   if (!route) return;
-  retry = retry || 0;
-  if (!isFullDataLoaded && retry < 8) {
-    setTimeout(() => openRoute(route, retry + 1), 1200);
+  if (!isFullDataLoaded) {
+    pendingRoute = route;
     return;
   }
   const parts = route.replace(/^#\//, '').split('/');
