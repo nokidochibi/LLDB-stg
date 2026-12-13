@@ -163,7 +163,7 @@
         }
 
         /* 年表テーブル */
-        .history-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .history-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
         .history-table th {
             position: sticky;
             top: 0;
@@ -198,7 +198,7 @@
         .lifestage-text { font-size: var(--fs-micro); color: var(--text-muted); font-weight: bold; text-align: center; display: block; }
         .lifestage-highlight { background-color: var(--accent-light); border-radius: var(--radius-xs); padding: 2px 4px; color: var(--accent-color); }
 
-        .event-chip { display: inline-block; padding: 3px 8px; border-radius: var(--radius-sm); font-size: var(--fs-micro); font-weight: bold; margin-bottom: 3px; line-height: var(--lh-tight); border: 1px solid transparent; max-width: 100%; }
+        .event-chip { display: block; padding: 3px 6px; letter-spacing: -0.02em; border-radius: var(--radius-sm); font-size: var(--fs-micro); font-weight: bold; margin-bottom: 3px; line-height: var(--lh-tight); border: 1px solid transparent; max-width: 100%; word-break: auto-phrase; overflow-wrap: break-word; text-align: left; }
         .chip-live { background-color: var(--error-light); color: var(--error); border-color: var(--brand-ring); }
         .chip-single { background-color: var(--info-light); color: var(--info); border-color: var(--info-ring); }
         .chip-album { background-color: var(--warning-light); color: var(--warning-dark); border-color: var(--warning-ring); }
@@ -494,9 +494,9 @@
                             <tr>
                                 <th style="width: 12%;">年月</th>
                                 <th style="width: 8%;">年齢</th>
-                                <th style="width: 15%;">ライフ<br>ステージ</th>
-                                <th style="width: 35%;">LIVE</th>
-                                <th style="width: 30%;">CD</th>
+                                <th style="width: 12%;">ライフ<br>ステージ</th>
+                                <th style="width: 33%;">LIVE</th>
+                                <th style="width: 36%;">CD</th>
                             </tr>
                         </thead>
                         <tbody id="timeline-body"></tbody>

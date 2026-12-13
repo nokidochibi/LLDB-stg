@@ -2000,11 +2000,15 @@ function showLiveDetail(rec) {
   detailContainer.innerHTML = `
     <div class="sheet-grab"></div>
     <div class="sheet-header" id="sheet-header">
-      <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
-      <button class="sheet-fav-btn ${isFavLive(rec) ? 'fav-on' : ''}" onclick="toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)">${isFavLive(rec) ? '★' : '☆'}</button>
-      <button class="sheet-copy-btn" onclick="openShareModal()">シェア</button>
-      <button class="sheet-copy-btn" onclick="openComparePicker()">比べる</button>
-      <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
+      <div class="sheet-header-row">
+        <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
+        <button class="sheet-fav-btn ${isFavLive(rec) ? 'fav-on' : ''}" onclick="toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)" aria-label="お気に入り">${isFavLive(rec) ? '★' : '☆'}</button>
+      </div>
+      <div class="sheet-header-row sheet-header-actions">
+        <button class="sheet-copy-btn" onclick="openShareModal()">シェア</button>
+        <button class="sheet-copy-btn" onclick="openComparePicker()">比べる</button>
+        <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
+      </div>
     </div>
     <div id="detail-header-area" class="pt-3 cursor-pointer">
       <h2 class="font-extrabold mb-2 text-aiko-pink text-2xl leading-tight">${rec.tourName}</h2>
