@@ -1119,7 +1119,7 @@ const VENUE_ERAS = {
   '北海道厚生年金会館 / さっぽろ芸術文化の館 ニトリ文化ホール': { base: '北海道厚生年金会館', current: 'ニトリ文化ホール', eras: [['2009/12/01', 'さっぽろ芸術文化の館'], ['2010/04/01', 'ニトリ文化ホール']] },
   '石川厚生年金会館 / 本多の森ホール': { base: '石川厚生年金会館', current: '本多の森北電ホール', eras: [['2009/10/16', '本多の森ホール'], ['2023/07/01', '本多の森北電ホール']] },
   '香川県県民ホール / アルファあなぶきホール / レクザムホール': { base: '香川県県民ホール', current: 'レクザムホール', eras: [['2008/04/01', 'アルファあなぶきホール'], ['2016/04/01', 'レクザムホール']] },
-  '名古屋市総合体育館 レインボーホール / 日本ガイシホール / クロコくんホール': { base: '名古屋市総合体育館 レインボーホール', current: 'クロコくんホール', eras: [['2007/04/01', '日本ガイシホール'], ['2026/04/01', 'クロコくんホール']] },
+  '名古屋市総合体育館 レインボーホール / 日本ガイシホール / クロコくんホール': { base: '名古屋市総合体育館 レインボーホール', current: 'クロコくんホール', eras: [['2007/04/01', '日本ガイシホール'], ['2026/04/01', 'クロコくんホール']], chain: ['名古屋市総合体育館', 'レインボーホール', '日本ガイシホール', 'クロコくんホール'] },
   '鹿児島市民文化ホール / 宝山ホール': { base: '鹿児島市民文化ホール', current: '川商ホール', eras: [['2020/04/01', '川商ホール']] },
   '鹿児島市民文化ホール': { base: '鹿児島市民文化ホール', current: '鹿児島市民文化ホール', eras: [], aliases: ['川商ホール'] },
   '青森市文化会館 / リンクステーションホール青森': { base: '青森市文化会館', current: 'リンクステーションホール青森', eras: [['2012/04/01', 'リンクステーションホール青森']] },
@@ -1175,9 +1175,11 @@ function venueDisplayHtml(rec) {
 function venueChainHtml(rec) {
   const info = VENUE_ERAS[normalizeVenue(rec.venue, rec.date)];
   if (!info) return '';
-  const names = [info.base];
-  if (info.formal) names.push(info.formal);
-  info.eras.forEach(e => names.push(e[1]));
+  const names = info.chain ? [...info.chain] : [info.base];
+  if (!info.chain) {
+    if (info.formal) names.push(info.formal);
+    info.eras.forEach(e => names.push(e[1]));
+  }
   const uniq = [...new Set(names)];
   if (uniq.length <= 1) return '';
   return `<p class="text-xs text-gray-500 mt-1">${uniq.join(' / ')}</p>`;
