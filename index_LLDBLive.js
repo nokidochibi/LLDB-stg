@@ -68,6 +68,7 @@ let isFullDataLoaded = false; // 全データの読み込み完了を管理す�
 let loadingEmojiInterval = null; // ★追加: 読み込みアニメーション用タイマー
 let isVoteRankingLoaded = false; // ★追加: 投票ランキングの取得状態
 let voteRankingCache = null; // ★追加: 投票ランキングの前回結果（即時表示用）
+let liveSortAsc = false; // ★C7: 公演リストの並び順（false=新しい順）
 
 // --- Initialization ---
 
@@ -592,7 +593,7 @@ function renderLiveCountChart() {
 function renderTotalLiveCategorySummary(targetSong = null) {
   // 文言更新
   const labelEl = document.getElementById('song-stats-label');
-  if (labelEl) labelEl.textContent = targetSong ? 'この曲の演奏公演数' : '全ライブ開催回数';
+  if (labelEl) labelEl.textContent = targetSong ? `「${targetSong}」の演奏公演数` : '全ライブ開催回数';
 
   let targetRecords = allLiveRecords;
   
@@ -614,6 +615,15 @@ function renderTotalLiveCategorySummary(targetSong = null) {
 
   const totalCount = targetRecords.length;
   document.getElementById('total-held-lives').textContent = totalCount;
+  const banner = document.getElementById('selected-song-banner');
+  if (banner) {
+    if (targetSong) {
+      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span>`;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
 
   const counts = { pop: 0, rock: 0, aloha: 0, other: 0 };
  targetRecords.forEach(rec => {
@@ -686,7 +696,7 @@ let isMatch = true;
 if (selectedVenueInfo) {
 isMatch = false;
 if (selectedVenueInfo.type === 'venue') {
-const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${rec.venue} (${rec.region})`;
+const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${normalizeVenue(rec.venue, rec.date)} (${rec.region})`;
 if (venueKey === selectedVenueInfo.name) isMatch = true;
 } else if (selectedVenueInfo.type === 'region') {
 if (rec.region === selectedVenueInfo.name) isMatch = true;
@@ -770,7 +780,7 @@ let targetRecords = allLiveRecords;
 if (selectedVenueInfo) {
 targetRecords = allLiveRecords.filter(rec => {
 if (selectedVenueInfo.type === 'venue') {
-const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${rec.venue} (${rec.region})`;
+const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${normalizeVenue(rec.venue, rec.date)} (${rec.region})`;
 return venueKey === selectedVenueInfo.name;
 } else if (selectedVenueInfo.type === 'region') {
 return rec.region === selectedVenueInfo.name;
@@ -1099,6 +1109,115 @@ function populateFilters(records, skipApply = false) {
   if (!skipApply) applyFilters();
 }
 
+
+// ★C3: 会場名の時代別表示（当時の名前を主、現名称を小さく添える）
+const VENUE_ERAS = {
+  '名古屋市民会館 / 日本特殊陶業市民会館 フォレストホール': { base: '名古屋市民会館', current: 'Niterra日本特殊陶業市民会館 フォレストホール', eras: [['2007/07/01', '中京大学文化市民会館'], ['2012/07/01', '日本特殊陶業市民会館 フォレストホール'], ['2023/08/29', 'Niterra日本特殊陶業市民会館 フォレストホール']] },
+  '広島厚生年金会館 / 上野学園ホール': { base: '広島厚生年金会館', current: '広島文化学園HBGホール', eras: [['2010/04/01', '広島市文化交流会館'], ['2012/11/01', '広島文化学園HBGホール']] },
+  '広島厚生年金会館': { base: '広島厚生年金会館', current: '広島厚生年金会館', eras: [], aliases: ['広島市文化交流会館', '広島文化学園HBGホール'] },
+  '広島郵便貯金ホール / 広島県立文化芸術ホール / ALSOKホール / 上野学園ホール': { base: '広島郵便貯金ホール', current: '上野学園ホール', eras: [['2007/07/01', 'ALSOKホール'], ['2012/07/01', '上野学園ホール']], formal: '広島県立文化芸術ホール' },
+  '北海道厚生年金会館 / さっぽろ芸術文化の館 ニトリ文化ホール': { base: '北海道厚生年金会館', current: 'ニトリ文化ホール', eras: [['2009/12/01', 'さっぽろ芸術文化の館'], ['2010/04/01', 'ニトリ文化ホール']] },
+  '石川厚生年金会館 / 本多の森ホール': { base: '石川厚生年金会館', current: '本多の森北電ホール', eras: [['2009/10/16', '本多の森ホール'], ['2023/07/01', '本多の森北電ホール']] },
+  '香川県県民ホール / アルファあなぶきホール / レクザムホール': { base: '香川県県民ホール', current: 'レクザムホール', eras: [['2008/04/01', 'アルファあなぶきホール'], ['2016/04/01', 'レクザムホール']] },
+  '名古屋市総合体育館 レインボーホール / 日本ガイシホール / クロコくんホール': { base: '名古屋市総合体育館 レインボーホール', current: 'クロコくんホール', eras: [['2007/04/01', '日本ガイシホール'], ['2026/04/01', 'クロコくんホール']] },
+  '鹿児島市民文化ホール / 宝山ホール': { base: '鹿児島市民文化ホール', current: '川商ホール', eras: [['2020/04/01', '川商ホール']] },
+  '鹿児島市民文化ホール': { base: '鹿児島市民文化ホール', current: '鹿児島市民文化ホール', eras: [], aliases: ['川商ホール'] },
+  '青森市文化会館 / リンクステーションホール青森': { base: '青森市文化会館', current: 'リンクステーションホール青森', eras: [['2012/04/01', 'リンクステーションホール青森']] },
+  '江坂Boomin Hall / ESAKA MUSE': { base: '江坂Boomin Hall', current: 'ESAKA MUSE', eras: [['2004/09/17', 'ESAKA MUSE']] },
+  '熊本市民会館 / 市民会館シアーズホーム夢ホール': { base: '熊本市民会館', current: '市民会館シアーズホーム夢ホール', eras: [['2008/07/01', '崇城大学市民ホール'], ['2012/04/01', '市民会館崇城大学ホール'], ['2016/04/01', '市民会館シアーズホーム夢ホール']] },
+  '愛媛県県民文化会館 / ひめぎんホール': { base: '愛媛県県民文化会館', current: '愛媛県県民文化会館', eras: [['2008/11/01', 'ひめぎんホール'], ['2019/04/01', '愛媛県県民文化会館']] },
+  '渋谷公会堂 / LINE CUBE SHIBUYA': { base: '渋谷公会堂', current: '渋谷公会堂', eras: [], aliases: ['LINE CUBE SHIBUYA'] },
+  '富山市芸術文化ホール / オーバード・ホール': { base: '富山市芸術文化ホール', current: 'オーバード・ホール', eras: [] },
+  '長野県松本文化会館 / キッセイ文化ホール': { base: '長野県松本文化会館', current: 'キッセイ文化ホール', eras: [['2012/07/01', 'キッセイ文化ホール']] },
+  '広島県立文化芸術ホール / ALSOKホール': { base: '広島県立文化芸術ホール', current: '上野学園ホール', eras: [['2007/07/01', 'ALSOKホール'], ['2012/07/01', '上野学園ホール']] },
+  '長野県県民文化会館 / ホクト文化ホール': { base: '長野県県民文化会館', current: 'ホクト文化ホール', eras: [['2009/04/01', 'ホクト文化ホール']] },
+  '八王子市民会館 / J:COMホール八王子': { base: '八王子市民会館', current: 'J:COMホール八王子', eras: [['2011/08/01', 'J:COMホール八王子']] },
+  '鳥取県立県民文化会館 / とりぎん文化会館': { base: '鳥取県立県民文化会館', current: '鳥取県立県民文化会館', eras: [], aliases: ['とりぎん文化会館'] },
+  '広島県立総合体育館 / 広島グリーンアリーナ': { base: '広島県立総合体育館', current: '広島グリーンアリーナ', eras: [] },
+  'グランディ・21 総合体育館 / セキスイハイムスーパーアリーナ': { base: 'グランディ・21 総合体育館', current: 'セキスイハイムスーパーアリーナ', eras: [['2006/04/01', 'ホットハウススーパーアリーナ'], ['2009/04/01', 'セキスイハイムスーパーアリーナ']] },
+  '山梨県立県民文化ホール / コラニー文化ホール': { base: '山梨県立県民文化ホール', current: 'コラニー文化ホール', eras: [['2011/04/01', 'コラニー文化ホール']], aliases: ['YCC県民文化ホール'] },
+  '山形県県民会館 / やまぎんホール': { base: '山形県県民会館', current: '山形県県民会館', eras: [], aliases: ['やまぎんホール'] },
+  '金沢市観光会館': { base: '金沢市観光会館', current: '金沢市観光会館', eras: [], aliases: ['金沢歌劇座'] },
+  '京都会館 第一ホール': { base: '京都会館 第一ホール', current: '京都会館 第一ホール', eras: [] }
+};
+// ★C3: データ側の表記ゆれ・混在を、表示と集計の前に正規化する
+function normalizeVenue(venue, dateStr) {
+  if (venue === '広島厚生年金会館 / 上野学園ホール') {
+    return (dateStr && dateStr >= '2012/07/25') ? '広島郵便貯金ホール / 広島県立文化芸術ホール / ALSOKホール / 上野学園ホール' : '広島厚生年金会館';
+  }
+  if (venue === '広島郵便貯金ホール' || venue === '広島県立文化芸術ホール / ALSOKホール' || venue === '広島郵便貯金ホール / 上野学園ホール' || venue === '広島郵便貯金ホール / ALSOKホール / 上野学園ホール') return '広島郵便貯金ホール / 広島県立文化芸術ホール / ALSOKホール / 上野学園ホール';
+  if (venue === '広島厚生年金会館 / 広島文化学園HBGホール') return '広島厚生年金会館';
+  if (venue === '鹿児島市民文化ホール / 宝山ホール' || venue === '鹿児島市民文化ホール / 川商ホール') return '鹿児島市民文化ホール';
+  if (venue === '石川厚生年金会館 / 本多の森ホール / 本多の森北電ホール') return '石川厚生年金会館 / 本多の森ホール';
+  if (venue === '名古屋市民会館 / 中京大学文化市民会館 / 日本特殊陶業市民会館 フォレストホール / Niterra日本特殊陶業市民会館 フォレストホール') return '名古屋市民会館 / 日本特殊陶業市民会館 フォレストホール';
+  if (venue === '渋谷公会堂') return '渋谷公会堂 / LINE CUBE SHIBUYA';
+  if (venue === '鳥取県立県民文化会館') return '鳥取県立県民文化会館 / とりぎん文化会館';
+  if (venue === '山形県県民会館') return '山形県県民会館 / やまぎんホール';
+  if (venue === '愛媛県県民文化会館') return '愛媛県県民文化会館\u00a0/\u00a0ひめぎんホール';
+  return venue.replace('仙台サンプラザ ホール', '仙台サンプラザホール');
+}
+function venueEraName(venue, dateStr) {
+  venue = normalizeVenue(venue, dateStr);
+  const info = VENUE_ERAS[venue];
+  if (!info) return venue;
+  let name = info.base;
+  for (const [from, eraName] of info.eras) {
+    if (dateStr >= from) name = eraName;
+  }
+  return name;
+}
+function venueDisplayHtml(rec) {
+  const info = VENUE_ERAS[normalizeVenue(rec.venue, rec.date)];
+  const era = venueEraName(rec.venue, rec.date);
+  if (!info || era === info.current) return `${era} (${rec.region})`;
+  return `${era} <span class="venue-current-name">現・${info.current}</span> (${rec.region})`;
+}
+function venueSearchText(venue) {
+  venue = normalizeVenue(venue, null);
+  const info = VENUE_ERAS[venue];
+  if (!info) return venue;
+  return [venue, info.base, info.current, ...info.eras.map(e => e[1]), ...(info.aliases || [])].join(' ');
+}
+
+
+// ★C1: 年月ジャンプバー
+function buildJumpBar(records) {
+  const bar = document.getElementById('jump-bar');
+  if (!bar) return;
+  const years = [...new Set(records.map(r => r.date.slice(0, 4)))];
+  years.sort((a, b) => liveSortAsc ? a.localeCompare(b) : b.localeCompare(a));
+  bar.innerHTML = years.map(y => `<button class="jump-chip" data-jump-year="${y}">${y}年</button>`).join('');
+  bar.querySelectorAll('[data-jump-year]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const y = btn.dataset.jumpYear;
+      bar.querySelectorAll('.jump-chip').forEach(c => c.classList.toggle('active', c === btn));
+      buildMonthChips(records, y);
+      scrollToCard(y, null);
+    });
+  });
+  const monthBar = document.getElementById('jump-month-bar');
+  if (monthBar) monthBar.innerHTML = '';
+}
+function buildMonthChips(records, year) {
+  const monthBar = document.getElementById('jump-month-bar');
+  if (!monthBar) return;
+  const months = [...new Set(records.filter(r => r.date.startsWith(year)).map(r => r.date.slice(5, 7)))].sort();
+  monthBar.innerHTML = months.map(m => `<button class="jump-chip jump-chip-month" data-jump-month="${m}">${parseInt(m, 10)}月</button>`).join('');
+  monthBar.querySelectorAll('[data-jump-month]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      monthBar.querySelectorAll('.jump-chip').forEach(c => c.classList.toggle('active', c === btn));
+      scrollToCard(year, btn.dataset.jumpMonth);
+    });
+  });
+}
+function scrollToCard(year, month) {
+  const selector = month
+    ? `#live-list-container .live-card[data-year="${year}"][data-month="${month}"]`
+    : `#live-list-container .live-card[data-year="${year}"]`;
+  const card = document.querySelector(selector);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function applyFilters() {
   const songFilterInput = document.getElementById('song-filter-input');
   let songFilterValue = songFilterInput.value;
@@ -1141,7 +1260,7 @@ function applyFilters() {
     let songMatch = true;
     if (filters.song) {
         if (isMedleyIncluded) {
-            songMatch = rec.setlist.some(s => s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase() === filters.song);
+            songMatch = rec.setlist.some(s => s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase().includes(filters.song));
         } else {
             let inMedley = false;
             let found = false;
@@ -1150,7 +1269,7 @@ function applyFilters() {
                 if (s === '__MEDLEY_END__') { inMedley = false; continue; }
                 if (inMedley) continue; 
                 const clean = s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase();
-                if (clean === filters.song) { found = true; break; }
+                if (clean.includes(filters.song)) { found = true; break; }
             }
             songMatch = found;
         }
@@ -1201,11 +1320,11 @@ function renderLiveList(records) {
 
   // データは読み込み完了しているが、検索結果が0件だった場合
   if (!records.length) {
-    container.innerHTML = '<p class="text-center text-gray-500 py-8 text-sm">該当する公演が見つかりませんでした。</p>';
+    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-500 text-sm mb-3">条件に合う公演がなかったよ。<br>絞り込みをゆるめてみてね。</p><button class="action-btn clear-btn" onclick="clearAllFiltersFromEmpty()">絞り込みをすべて解除</button></div>';
     return;
   }
 
-  records.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(rec => {
+  records.sort((a, b) => liveSortAsc ? new Date(a.date) - new Date(b.date) : new Date(b.date) - new Date(a.date)).forEach(rec => {
     const shortName = (rec.shortTourName || '').toLowerCase();
     let labelType = 'other', labelText = 'Event';
     if (shortName.includes('llp')) { labelType = 'pop'; labelText = 'POP'; }
@@ -1216,6 +1335,8 @@ function renderLiveList(records) {
 
     const card = document.createElement('div');
     card.className = 'card-base live-card cursor-pointer hover:shadow-md transition bg-white';
+    card.dataset.year = rec.date.slice(0, 4);
+    card.dataset.month = rec.date.slice(5, 7);
     card.innerHTML = `
       <div class="live-card-label ${labelType}">${labelText}</div>
       <div class="flex items-center gap-2 mt-1">
@@ -1223,12 +1344,13 @@ function renderLiveList(records) {
           ${isAttended ? '<span class="attended-badge" style="margin-left:0;"><i data-lucide="check" class="w-3 h-3"></i> 参戦</span>' : ''}
       </div>
       <p class="font-bold mt-1 text-gray-800 text-lg leading-tight">${rec.tourName}</p>
-      <p class="text-gray-600 text-sm mt-1">${rec.venue} (${rec.region})</p>
+      <p class="text-gray-600 text-sm mt-1">${venueDisplayHtml(rec)}</p>
       <p class="mt-2 font-semibold text-aiko-pink text-sm">セットリスト: ${rec.songCount}曲</p>`;
     card.onclick = () => showLiveDetail(rec);
     container.appendChild(card);
   });
   lucide.createIcons();
+  buildJumpBar(records);
 }
 
 // -----------------------------------------------------------
@@ -1252,6 +1374,8 @@ function showLiveDetail(rec) {
     backBtn = document.createElement('div');
     backBtn.id = 'back-button-fixed';
     backBtn.className = 'back-button-circle';
+    backBtn.setAttribute('aria-label', '公演一覧へ戻る');
+    backBtn.setAttribute('role', 'button');
     backBtn.innerHTML = '<i data-lucide="arrow-left"></i>';
     document.body.appendChild(backBtn);
     backBtn.onclick = hideDetailView;
@@ -1454,7 +1578,7 @@ function showLiveDetail(rec) {
   const summaryHtml = `
     <div class="mt-8 mb-4">
       <div class="card-base bg-white p-4 border border-gray-100 shadow-sm">
-        <h3 class="font-bold text-gray-700 text-sm mb-2 flex items-center gap-2">📊 成分分布図</h3>
+        <h3 class="font-bold text-gray-700 text-sm mb-2 flex items-center gap-2">📊 曲の内訳</h3>
         <!-- 修正: mb-3 を mb-1 に変更して、下のグラフとの余白を狭くしました -->
         <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm font-bold mb-1">
           <span class="text-aiko-pink">● 表題曲: ${typeCounts['表題曲']}</span>
@@ -1466,16 +1590,16 @@ function showLiveDetail(rec) {
     </div>`;
 
   // 修正: 右側に表示していた凡例変数を削除してスッキリさせました
-  const setlistHeaderHtml = `<div class="flex justify-between items-end mt-8 mb-2"><h3 class="font-bold text-gray-700 text-lg cursor-pointer flex items-center gap-2" onclick="copySetlist()">🎵 セットリスト</h3></div>`;
+  const setlistHeaderHtml = `<div class="flex justify-between items-end mt-8 mb-2"><h3 class="font-bold text-gray-700 text-lg cursor-pointer flex items-center gap-2" onclick="copySetlist()">🎵 セットリスト</h3></div><p class="setlist-legend">左の線：<span class="legend-medley">黄色＝メドレー</span>、<span class="legend-encore">赤＝アンコール</span>。右のバーは曲の発売年（左が古く、右が新しい）で、タップすると年が分かるよ。バーの色は曲の種類（ピンク＝表題曲、青＝カップリング曲、黄＝アルバム曲）。</p>`;
 
   // 修正：セトリデータがない場合、読み込み完了前なら「読み込み中(植物)」を表示、完了後なら「情報提供のお願い(左寄せ)」を表示
   const setlistSection = setlistHtml.trim() 
     ? `${summaryHtml}${setlistHeaderHtml}<div class="card-base shadow-none border border-gray-100 pb-2 bg-white">${setlistHtml}</div>` 
     : (!isFullDataLoaded ? 
-        `<div class="py-10 text-center"><div id="loading-emoji" class="text-2xl mb-2">🌱</div><p class="text-gray-400 text-sm">セトリ読み込み中...</p></div>` 
+        `<div class="py-10 text-center"><div id="loading-emoji" class="text-2xl mb-2">🌱</div><p class="text-gray-400 text-sm">セットリスト読み込み中...</p></div>` 
         : `<h3 class="font-bold mb-3 text-gray-700 text-lg">🎵 セットリスト</h3>
 <div class="card-base text-gray-500 text-sm leading-relaxed bg-white text-left">
-  この日のセトリがわかる方は <span class="text-blue-500 underline cursor-pointer font-bold" onclick="if(confirm('セトリ投稿フォームに移動しますか？')){ window.open('https://nokidochibi.github.io/LLDB_SetoriForm/', '_blank'); }">こちら</span> から教えてください。<br>
+  この日のセットリストがわかる方は <span class="text-blue-500 underline cursor-pointer font-bold" onclick="if(confirm('セットリスト投稿フォームに移動しますか？')){ window.open('https://nokidochibi.github.io/LLDB_SetoriForm/', '_blank'); }">こちら</span> から教えてください。<br>
   セットリストは順次更新予定です。
 </div>`);
 
@@ -1549,7 +1673,7 @@ function showLiveDetail(rec) {
         <span class="text-xs text-gray-500 font-medium">aiko ${aikoAge}歳${userAgeInfo}</span>
       </div>
       <div class="border-t my-3 border-gray-100"></div>
-      <p class="text-gray-500 text-xs font-semibold mb-1">会場</p><p class="font-bold text-lg text-gray-800">${rec.venue} (${rec.region})</p>
+      <p class="text-gray-500 text-xs font-semibold mb-1">会場</p><p class="font-bold text-lg text-gray-800">${venueDisplayHtml(rec)}</p>
     </div>
     ${attendanceHtml}
     
@@ -2478,6 +2602,14 @@ async function fetchAndRenderVoteRanking() {
   }
 }
 
+function toggleVoteOverflow(btn) {
+  const card = btn.closest('.card-base') || btn.parentElement;
+  const items = card.querySelectorAll('.vote-overflow-item');
+  const expanding = items.length && items[0].style.display === 'none';
+  items.forEach(el => el.style.display = expanding ? 'flex' : 'none');
+  btn.textContent = expanding ? 'たたむ' : `同率の曲をすべて見る（残り${items.length}曲）`;
+}
+
 function renderVoteRanking(container, rankings) {
   let html = '';
 
@@ -2504,7 +2636,7 @@ function renderVoteRanking(container, rankings) {
 
         const rankColor = currentRank <= 3 ? ['text-aiko-pink','text-aiko-yellow','text-aiko-blue'][currentRank-1] : 'text-gray-400';
         return `
-        <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+        <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0${i >= 10 ? ' vote-overflow-item' : ''}"${i >= 10 ? ' style="display:none"' : ''}>
           <div class="flex items-center gap-2 overflow-hidden">
             <span class="font-bold italic ${rankColor} w-5 text-center text-xs">${currentRank}</span>
             <span class="text-sm font-bold text-gray-700 truncate">${item.song}</span>
@@ -2512,6 +2644,9 @@ function renderVoteRanking(container, rankings) {
           <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap">${item.count}票</span>
         </div>`;
       }).join('');
+      if (q.items.length > 10) {
+        itemsHtml += `<button class="vote-expand-btn" onclick="toggleVoteOverflow(this)">同率の曲をすべて見る（残り${q.items.length - 10}曲）</button>`;
+      }
     }
 
    // アコーディオンUI (全件表示)
@@ -2548,7 +2683,7 @@ function renderVenueRanking() {
 
   const vcs = {}, rcs = {};
   allLiveRecords.forEach(rec => {
-    const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${rec.venue} (${rec.region})`;
+    const venueKey = rec.region === 'オンライン' ? 'オンライン' : `${normalizeVenue(rec.venue, rec.date)} (${rec.region})`;
     vcs[venueKey] = (vcs[venueKey] || 0) + 1;
     if (rec.region) rcs[rec.region] = (rcs[rec.region] || 0) + 1;
   });
@@ -2557,15 +2692,28 @@ function renderVenueRanking() {
   const rankColors = ['text-aiko-pink', 'text-aiko-yellow', 'text-aiko-blue'];
 
   const filteredVenues = Object.entries(vcs)
-    .filter(([name]) => name.toLowerCase().includes(searchTerm))
+    .filter(([name]) => venueSearchText(name.split(' (')[0]).toLowerCase().includes(searchTerm) || name.toLowerCase().includes(searchTerm))
     .sort((a, b) => b[1] - a[1]);
 
-  venueContainer.innerHTML = filteredVenues.map(([name, count], i) => `
+  venueContainer.innerHTML = filteredVenues.map(([name, count], i) => {
+    const venueOnly = name.split(' (')[0];
+    const regionPart = name.slice(venueOnly.length);
+    const vinfo = VENUE_ERAS[venueOnly];
+    let displayName = name;
+    if (vinfo) {
+      const formerNames = [...new Set([vinfo.base, ...vinfo.eras.map(e => e[1])])].filter(n => n !== vinfo.current);
+      const subParts = [];
+      if (formerNames.length) subParts.push(`旧・${formerNames.join('、')}`);
+      if (vinfo.formal) subParts.push(`正式名称・${vinfo.formal}`);
+      displayName = `${vinfo.current}${regionPart}` + (subParts.length ? `<span class="venue-former-name">${subParts.join('　')}</span>` : '');
+    }
+    return `
     <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white" onclick="selectVenue('${name.replace(/'/g, "\\'")}')">
       <span class="rank-number ${i < 3 && searchTerm === '' ? rankColors[i] : 'text-gray-300'}">${filteredVenues.findIndex(v => v[0] === name) + 1}</span>
-      <span class="venue-name text-gray-700">${name}</span>
+      <span class="venue-name text-gray-700">${displayName}</span>
       <span class="song-count">${count} <span>回</span></span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   const filteredRegions = Object.entries(rcs)
     .filter(([name]) => name.toLowerCase().includes(searchTerm))
@@ -2600,6 +2748,16 @@ function renderVenueRanking() {
 // Event Listeners & Interaction
 // -----------------------------------------------------------
 
+function updateSongFilterClearBtn() {
+  const btn = document.getElementById('song-filter-clear');
+  const input = document.getElementById('song-filter-input');
+  if (btn && input) btn.style.display = input.value ? 'flex' : 'none';
+}
+
+function clearAllFiltersFromEmpty() {
+  document.getElementById('clear-all-btn').click();
+}
+
 function setupEventListeners() {
   ['search-input', 'tour-select', 'year-select', 'region-select', 'song-filter-input'].forEach(id => {
     document.getElementById(id).addEventListener(id.includes('select') ? 'change' : 'input', applyFilters);
@@ -2609,12 +2767,35 @@ function setupEventListeners() {
     ['search-input', 'tour-select', 'year-select', 'region-select'].forEach(id => document.getElementById(id).value = '');
     const songInput = document.getElementById('song-filter-input');
     songInput.value = '';
-    songInput.placeholder = '曲名で絞り込み（楽曲タブで選択）';
+    songInput.placeholder = '曲名で絞り込み（入力 or 楽曲タブで選択）';
+    updateSongFilterClearBtn();
     document.getElementById('attended-filter-toggle').checked = false;
     applyFilters();
   });
 
   document.getElementById('attended-filter-toggle').addEventListener('change', applyFilters);
+  // ★C2: 曲名フィルタの×クリアボタン
+  const songFilterClearBtn = document.getElementById('song-filter-clear');
+  if (songFilterClearBtn) {
+    songFilterClearBtn.addEventListener('click', () => {
+      document.getElementById('song-filter-input').value = '';
+      updateSongFilterClearBtn();
+      applyFilters();
+    });
+  }
+  document.getElementById('song-filter-input').addEventListener('input', updateSongFilterClearBtn);
+  updateSongFilterClearBtn();
+
+  // ★C7: 並び順トグル
+  const sortToggleBtn = document.getElementById('sort-toggle-btn');
+  if (sortToggleBtn) {
+    sortToggleBtn.addEventListener('click', () => {
+      liveSortAsc = !liveSortAsc;
+      sortToggleBtn.innerHTML = liveSortAsc ? '古い順 <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5"></i>' : '新しい順 <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i>';
+      lucide.createIcons();
+      applyFilters();
+    });
+  }
 
   document.getElementById('song-search-input').addEventListener('input', () => {
     renderSongRanking();
@@ -3117,7 +3298,7 @@ function showAnniversaryModal(events) {
                     <div class="live-card-label ${labelType}">${labelText}</div>
                     <p class="text-gray-500 font-medium text-xs">${rec.date} (${rec.dayOfWeek})</p>
                     <p class="font-bold mt-1 text-gray-800 text-lg leading-tight">${rec.tourName}</p>
-                    <p class="text-gray-600 text-sm mt-1">${rec.venue} (${rec.region})</p>
+                    <p class="text-gray-600 text-sm mt-1">${venueDisplayHtml(rec)}</p>
                     <p class="mt-2 font-semibold text-aiko-pink text-sm">セットリスト: ${rec.songCount}曲</p>
                 </div>
                 <p class="text-center text-gray-400 text-xs mt-2">👆 タップで詳細へ</p>
@@ -3560,7 +3741,7 @@ function showOmikujiResult(rec) {
         <div class="live-card-label ${labelType}">${labelText}</div>
         <p class="text-gray-500 font-medium text-xs">${rec.date} (${rec.dayOfWeek})</p>
         <p class="font-bold mt-1 text-gray-800 text-lg leading-tight">${rec.tourName}</p>
-        <p class="text-gray-600 text-sm mt-1">${rec.venue} (${rec.region})</p>
+        <p class="text-gray-600 text-sm mt-1">${venueDisplayHtml(rec)}</p>
         <p class="mt-2 font-semibold text-aiko-pink text-sm">セットリスト: ${rec.songCount}曲</p>
       </div>
       <p class="text-center text-gray-400 text-xs mt-2">👆 タップで詳細へ</p>
