@@ -1548,7 +1548,7 @@ function openShareModal() {
     m.style.display = 'none';
     document.body.appendChild(m);
   }
-  const link = `https://nokidochibi.github.io/LLDB/#/live/${rec.date}/${encodeURIComponent(rec.venue)}`;
+  const link = `https://nokidochibi.github.io/LLDB/#/live/${rec.date.replace(/-/g, '/')}/${encodeURIComponent(rec.venue)}`;
   m.innerHTML = `<div class="modal-content" style="max-width:480px;">
     <button class="modal-close-btn" onclick="document.getElementById('share-modal').style.display='none'">×</button>
     <h3 class="font-bold text-lg mb-2">この公演をシェア</h3>
@@ -2114,7 +2114,7 @@ function goSongFromDetail(songName) {
 function copyLiveLink() {
   if (!currentDisplayingRecord) return;
   const rec = currentDisplayingRecord;
-  const route = `#/live/${rec.date}/${encodeURIComponent(rec.venue)}`;
+  const route = `#/live/${rec.date.replace(/-/g, '/')}/${encodeURIComponent(rec.venue)}`;
   let url = route;
   try {
     url = window.parent.location.origin + window.parent.location.pathname + route;
@@ -2173,11 +2173,18 @@ function openRoute(route, retry) {
   } else if (kind === 'song' && parts[1]) {
     selectSong(decodeURIComponent(parts.slice(1).join('/')));
   } else if (kind === 'live' && parts[1]) {
-    const date = parts.slice(1, 4).join('/');
-    const venue = parts[4] ? decodeURIComponent(parts.slice(4).join('/')) : '';
+    let date, venue;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) {
+      date = parts[1].replace(/-/g, '/');
+      venue = parts[2] ? decodeURIComponent(parts.slice(2).join('/')) : '';
+    } else {
+      date = parts.slice(1, 4).join('/');
+      venue = parts[4] ? decodeURIComponent(parts.slice(4).join('/')) : '';
+    }
     const rec = allLiveRecords.find(r => r.date === date && (!venue || r.venue === venue))
       || allLiveRecords.find(r => r.date === date);
     if (rec) showLiveDetail(rec);
+    else showToast('リンクの公演が見つからなかったよ');
   } else if (kind === 'venue' && parts[1]) {
     const query = decodeURIComponent(parts.slice(1).join('/'));
     const keys = [...new Set(allLiveRecords.map(r => `${normalizeVenue(r.venue, r.date)} (${r.region})`))];
