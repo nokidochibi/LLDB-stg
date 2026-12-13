@@ -81,6 +81,8 @@
 .bg-app-song { background-color: var(--app-song);}
 .bg-app-history { background-color: var(--app-history);}
 .bg-info { background-color: var(--info);}
+/* 投票ローディング用（静的Tailwind不足分） */
+.border-4{border-width:4px}.w-8{width:2rem}.h-8{height:2rem}.px-8{padding-left:2rem;padding-right:2rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.z-\[120\]{z-index:120}
 .btn-primary { background-color: var(--brand); color: #fff;}
 .btn-primary:hover { background-color: var(--brand-dark);}
 .link-brand { color: var(--brand);}
@@ -440,6 +442,13 @@ color: var(--text);
             </div>
           </div>
         </div>
+
+    <div id="vote-loading-overlay" class="fixed inset-0 bg-black/60 z-[120] hidden items-center justify-center backdrop-blur-sm">
+      <div class="bg-white rounded-xl shadow-2xl px-8 py-6 flex flex-col items-center gap-3">
+        <i class="animate-spin w-8 h-8 border-4 border-gray-200 border-t-transparent rounded-full" style="border-top-color: var(--brand, #E63946);"></i>
+        <p class="text-sm font-bold text-gray-700">投票データを準備中...</p>
+      </div>
+    </div>
 
     <div id="vote-modal" class="fixed inset-0 bg-black/60 z-[110] hidden items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeVoteModal()">
       <div class="bg-white w-[95%] max-w-md rounded-xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
@@ -1136,10 +1145,18 @@ const modal = document.getElementById('mylldb-modal');
                 else if (event.data.type === 'openVoteModal') {
                     // もし同期IDが設定されていれば、裏側で最新の質問と選択肢を取ってきてからモーダルを開く
                     if (UserDataManager.data.settings.syncId) {
+                        const overlay = document.getElementById('vote-loading-overlay');
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
                         UserDataManager.loadFromCloud(true)
                             .then(() => UserDataManager.fetchVoteData())
                             .then(() => {
                                 openVoteModal();
+                            })
+                            .catch(() => {})
+                            .finally(() => {
+                                overlay.classList.add('hidden');
+                                overlay.classList.remove('flex');
                             });
                     } else {
                         // 未ログイン状態ならそのまま開く（開いた後に「設定が必要です」と促される）
