@@ -276,6 +276,9 @@
             }
             body { padding-bottom: env(safe-area-inset-bottom) !important; }
         }
+        @media (min-width: 1024px) {
+            main.max-w-lg { max-width: 900px; }
+        }
         .disco-grid {
             display: grid;
             grid-template-columns: 36px repeat(12, 1fr);
