@@ -177,6 +177,10 @@
             transition: transform 0.3s ease;
         }
         /* 入力フォームエリア */
+        @media (min-width: 1024px) {
+            main { max-width: 820px; margin-left: auto; margin-right: auto; width: 100%; }
+            #search-form { max-width: 820px; margin-left: auto; margin-right: auto; }
+        }
         #search-form {
             padding: 10px 14px;
             background-color: rgba(255,255,255,0.98);
@@ -1221,11 +1225,28 @@ async function loadSongsData() {
         }
 
         window.addEventListener('message', (event) => {
+            if (event.data.type === 'openSong' && event.data.song) {
+                openSongFromOutside(event.data.song, 0);
+            }
             if (event.data.type === 'forceUpdateData') {
                 console.log("Received update command from Hub.", event.data.newVersion);
                 fetchAndHotSwap();
             }
         });
+
+        // ★B3: 外部（Live楽曲タブ）から曲名を受けてタイトル検索する
+        function openSongFromOutside(song, retry) {
+            if (!fullHelperData) {
+                if (retry < 8) setTimeout(() => openSongFromOutside(song, retry + 1), 700);
+                return;
+            }
+            if (window._lastOpenedSong === song && retry > 0) return;
+            window._lastOpenedSong = song;
+            window.switchTab('title');
+            dom.searchInput.value = song;
+            if (dom.searchForm.requestSubmit) dom.searchForm.requestSubmit();
+            else dom.searchForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        }
 
         async function fetchAndHotSwap() {
     try {
