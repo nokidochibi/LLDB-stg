@@ -333,7 +333,7 @@
             top: var(--sticky-offset);
             z-index: 40;
         }
-        th small { font-size: var(--fs-sm); opacity: 0.8; font-weight: normal; display: block; }
+        th small { font-size: var(--fs-caption); opacity: 0.8; font-weight: normal; display: block; white-space: nowrap; }
         
         th:first-child { border-top-left-radius: 12px; }
         th:last-child { border-top-right-radius: 12px; }
@@ -424,22 +424,23 @@
                 text-overflow: clip; 
                 padding: 12px 1px;
             }
+            th small { font-size: var(--fs-micro); }
             th:nth-child(2), td:nth-child(2) { 
-                width: 31.3%; 
+                width: 30.3%; 
                 font-size: var(--fs-sm); 
                 line-height: 1.4;
             }
             th:nth-child(3), td:nth-child(3) { 
-                width: 23%; 
+                width: 21%; 
                 font-weight: bold;
             }
-            .views-number { font-size: var(--fs-sm); white-space: nowrap; }
+            .views-number { font-size: var(--fs-xs); white-space: nowrap; }
             th:nth-child(4), td:nth-child(4) { 
                 width: 13%; 
                 font-size: var(--fs-caption); 
             }
-            th:nth-child(5), td:nth-child(5) { width: 12%; text-align: center; }
-            th:nth-child(6), td:nth-child(6) { width: 12%; text-align: center; }
+            th:nth-child(5), td:nth-child(5) { width: 13.5%; text-align: center; }
+            th:nth-child(6), td:nth-child(6) { width: 13.5%; text-align: center; }
             .emoji-number-container {
                 align-items: center !important;
             }
@@ -922,8 +923,8 @@ try {
                 { text: 'YouTube<br>動画タイトル', key: 'title', type: 'string' },
                 { text: '視聴回数', key: 'totalViews', type: 'number' },
                 { text: '公開日', key: 'publishedDate', type: 'date' },
-                { text: '平均/日<br><small>(全期間)</small>', key: 'avgDailyViews', type: 'number' },
-                { text: '平均/日<br><small>(過去7日)</small>', key: 'avgViews7Days', type: 'number' }
+                { text: '平均/日<br><small>全期間</small>', key: 'avgDailyViews', type: 'number' },
+                { text: '平均/日<br><small>過去7日</small>', key: 'avgViews7Days', type: 'number' }
             ],
             data: listData.map(item => ({
                 ...item,
