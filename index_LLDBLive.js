@@ -1359,7 +1359,7 @@ function showLiveDetail(rec) {
     const markerStyle = `position:absolute; left:${percent}%; top:${topPos}px; width:6px; height:7px; background-color:${dotColor}; border-radius:1px; z-index:2;`;
 
     // 吹き出し（ツールチップ）のスタイル
-    const tooltipStyle = 'position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:4px; padding:2px 6px; background:rgba(0,0,0,0.8); color:#fff; font-size:10px; border-radius:3px; white-space:nowrap; display:none; z-index:10; pointer-events:none;';
+    const tooltipStyle = 'position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:4px; padding:2px 6px; background:rgba(0,0,0,0.8); color:#fff; font-size:var(--fs-micro); border-radius:3px; white-space:nowrap; display:none; z-index:10; pointer-events:none;';
 
     // クリックで吹き出し表示をトグルする
     return `
@@ -1555,7 +1555,7 @@ function showLiveDetail(rec) {
     
     ${setlistSection}
     ${tweetHtml}
-    <p class="text-center text-gray-400 mt-8 text-xs">※注:今まさにあなたが見ているセトリ 間違いじゃないとは言い切れない🌸</p>`;
+    <p class="text-center text-gray-400 mt-8 text-xs phrase-break">※注:今まさにあなたが見ているセトリ 間違いじゃないとは言い切れない🌸</p>`;
 
   document.getElementById('detail-header-area').onclick = hideDetailView;
   document.getElementById('app').scrollTop = 0;
