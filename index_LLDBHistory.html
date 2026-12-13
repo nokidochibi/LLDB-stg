@@ -78,10 +78,30 @@
             --border-album: var(--pink);
             --border-single: var(--warning);
             --border-other: var(--text-faint);
+            /* タイポグラフィ（A2: 全ファイル共通） */
+            --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Segoe UI', sans-serif;
+            --fs-micro: 10px;
+            --fs-caption: 11px;
+            --fs-xs: 12px;
+            --fs-sm: 13px;
+            --fs-base: 15px;
+            --fs-md: 16px;
+            --fs-lg: 18px;
+            --fs-xl: 22px;
+            --fs-2xl: 28px;
+            --lh-tight: 1.3;
+            --lh-base: 1.6;
+
         }
+        .tnum { font-variant-numeric: tabular-nums; }
+        .phrase-break { word-break: auto-phrase; }
+
 
         body {
-            font-family: 'Noto Sans JP', sans-serif;
+            font-family: var(--font-sans);
+            line-height: var(--lh-base);
+            word-break: auto-phrase;
+            overflow-wrap: break-word;
             background-color: var(--bg-color);
             color: var(--text-main);
             /* ナビゲーションバーの高さ分を確保 */
@@ -105,7 +125,7 @@
 
         /* セレクトボックス */
         select {
-            font-size: 15px !important;
+            font-size: var(--fs-base) !important;
             padding: 12px 14px !important;
             border-radius: 12px !important;
             border: 1px solid var(--border-strong) !important;
@@ -130,7 +150,7 @@
             -webkit-backdrop-filter: blur(8px);
             color: var(--text-main);
             border-bottom: 2px solid var(--accent-light);
-            font-size: 11px;
+            font-size: var(--fs-caption);
             font-weight: 700;
             padding: 12px 2px;
             z-index: 20;
@@ -144,7 +164,7 @@
             padding: 10px 4px;
             border-bottom: 1px solid var(--surface-muted);
             vertical-align: middle;
-            font-size: 11px;
+            font-size: var(--fs-caption);
             height: 44px;
             word-wrap: break-word;
             background-color: white;
@@ -153,10 +173,10 @@
         .history-table tr:last-child td:last-child { border-bottom-right-radius: 12px; }
         .history-table tr:nth-child(even) td { background-color: var(--surface-faint); } 
         
-        .lifestage-text { font-size: 10px; color: var(--text-muted); font-weight: bold; text-align: center; display: block; }
+        .lifestage-text { font-size: var(--fs-micro); color: var(--text-muted); font-weight: bold; text-align: center; display: block; }
         .lifestage-highlight { background-color: var(--accent-light); border-radius: 4px; padding: 2px 4px; color: var(--accent-color); }
 
-        .event-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: bold; margin-bottom: 3px; line-height: 1.3; border: 1px solid transparent; max-width: 100%; }
+        .event-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: var(--fs-micro); font-weight: bold; margin-bottom: 3px; line-height: var(--lh-tight); border: 1px solid transparent; max-width: 100%; }
         .chip-live { background-color: var(--error-light); color: var(--error); border-color: var(--brand-ring); }
         .chip-single { background-color: var(--info-light); color: var(--info); border-color: var(--info-ring); }
         .chip-album { background-color: var(--warning-light); color: var(--warning-dark); border-color: var(--warning-ring); }
