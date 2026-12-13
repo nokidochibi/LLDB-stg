@@ -18,6 +18,7 @@
 
 <!-- Libraries -->
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
@@ -78,7 +79,24 @@
   /* Layout & Design */
   --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --nav-height:  85px;
+            /* タイポグラフィ（A2: 全ファイル共通） */
+            --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Segoe UI', sans-serif;
+            --fs-micro: 10px;
+            --fs-caption: 11px;
+            --fs-xs: 12px;
+            --fs-sm: 13px;
+            --fs-base: 15px;
+            --fs-md: 16px;
+            --fs-lg: 18px;
+            --fs-xl: 22px;
+            --fs-2xl: 28px;
+            --lh-tight: 1.3;
+            --lh-base: 1.6;
+
 }
+        .tnum { font-variant-numeric: tabular-nums; }
+        .phrase-break { word-break: auto-phrase; }
+
 .bg-base { background-color: var(--bg); }
 .btn-primary { background-color: var(--brand); color: var(--surface); }
 .btn-primary:hover { background-color: var(--brand-dark); }
@@ -107,7 +125,10 @@
 html { height: 100%; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+  font-family: var(--font-sans);
+  line-height: var(--lh-base);
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
   background-color: var(--aiko-bg);
   color: var(--text);
   display: flex;
@@ -197,7 +218,7 @@ nav > div {
 .setlist-item {
   padding: 5px 0; margin-bottom: 0;
   background-color: transparent; border-bottom: 1px solid var(--surface-muted);
-  font-size: 15px; line-height: 1.5;
+  font-size: var(--fs-base); line-height: 1.5;
   display: flex; align-items: center; justify-content: space-between;
   min-height: 38px; border-left: 4px solid transparent; padding-left: 8px;
 }
@@ -215,7 +236,7 @@ nav > div {
 .setlist-encore-header {
   margin-top: 16px; margin-bottom: 6px;
   font-weight: 800; color: var(--aiko-red);
-  font-size: 16px; padding: 4px 8px;
+  font-size: var(--fs-md); padding: 4px 8px;
   background-color: var(--error-light);
   border-left: 4px solid var(--aiko-red);
   border-radius: 0 4px 4px 0;
@@ -230,7 +251,7 @@ nav > div {
 }
 .setlist-item-number {
   display: inline-block; min-width: 24px; flex-shrink: 0;
-  font-weight: normal; color: var(--text-faint); font-size: 12px;
+  font-weight: normal; color: var(--text-faint); font-size: var(--fs-xs);
 }
 .setlist-item-title {
   font-weight: 600; color: var(--text); overflow-wrap: break-word;
@@ -254,7 +275,7 @@ nav > div {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
   background-color: var(--text); color: white;
   padding: 2px 6px; border-radius: 4px;
-  font-size: 10px; font-weight: bold; white-space: nowrap;
+  font-size: var(--fs-micro); font-weight: bold; white-space: nowrap;
   pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 20;
 }
 .year-tooltip::after {
@@ -283,13 +304,13 @@ nav > div {
   border-top: 2px solid var(--border-strong); margin-top: -1px;
 }
 .col-date {
-  font-size: 10px; font-weight: bold; color: var(--text-faint);
+  font-size: var(--fs-micro); font-weight: bold; color: var(--text-faint);
   display: flex; flex-direction: column; justify-content: flex-start;
   align-items: center; padding-top: 6px;
   background-color: var(--surface-faint); border-right: 1px solid var(--border); line-height: 1.2;
 }
 .col-date .year {
-  font-size: 12px; color: var(--text-sub); font-weight: 800;
+  font-size: var(--fs-xs); color: var(--text-sub); font-weight: 800;
 }
 .col-live, .col-single, .col-album {
   position: relative; display: flex; flex-direction: column;
@@ -304,21 +325,21 @@ nav > div {
   background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   color: var(--text); border-bottom: 2px solid var(--accent-light);
-  font-size: 11px; font-weight: 700; padding: 12px 2px;
+  font-size: var(--fs-caption); font-weight: 700; padding: 12px 2px;
   z-index: 20; white-space: nowrap; text-align: center;
 }
 .history-table th:first-child { border-top-left-radius: 12px; }
 .history-table th:last-child { border-top-right-radius: 12px; }
 .history-table td {
   padding: 10px 4px; border-bottom: 1px solid var(--surface-muted);
-  vertical-align: middle; font-size: 11px; height: 44px;
+  vertical-align: middle; font-size: var(--fs-caption); height: 44px;
   word-wrap: break-word; background-color: white;
 }
 .history-table tr:last-child td:first-child { border-bottom-left-radius: 12px; }
 .history-table tr:last-child td:last-child { border-bottom-right-radius: 12px; }
 .history-table tr:nth-child(even) td { background-color: var(--surface-faint); } 
 
-.event-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: bold; margin-bottom: 3px; line-height: 1.3; border: 1px solid transparent; max-width: 100%; cursor: pointer; }
+.event-chip { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: var(--fs-micro); font-weight: bold; margin-bottom: 3px; line-height: var(--lh-tight); border: 1px solid transparent; max-width: 100%; cursor: pointer; }
 .chip-live { background-color: var(--error-light); color: var(--error); border-color: var(--brand-ring); }
 .chip-single { background-color: var(--info-light); color: var(--info); border-color: var(--info-ring); cursor: default; }
 .chip-album { background-color: var(--warning-light); color: var(--warning-dark); border-color: var(--warning-ring); cursor: default; }
@@ -329,16 +350,16 @@ main { padding: 12px; }
 body.detail-view main { padding-top: 16px; padding-bottom: 32px; }
 
 input, select { 
-    font-size: 14px !important; padding: 10px 12px !important;
+    font-size: var(--fs-base) !important; padding: 10px 12px !important;
     border-radius: 12px !important; border: 1px solid var(--border-strong) !important; background-color: var(--surface) !important; 
 }
-button { font-size: 13px !important; }
+button { font-size: var(--fs-sm) !important; }
 
 .clickable-item { cursor: pointer; transition: background-color 0.2s; }
 .clickable-item:hover { background-color: var(--surface-faint); }
 
 .action-btn {
-  padding: 8px 12px; border-radius: 10px; font-size: 12px;
+  padding: 8px 12px; border-radius: 10px; font-size: var(--fs-xs);
   font-weight: bold; cursor: pointer; border: none; white-space: nowrap; flex-shrink: 0;
 }
 .clear-btn { background-color: var(--error); color: white; box-shadow: 0 2px 4px rgba(180,35,42,0.3); }
@@ -351,7 +372,7 @@ button { font-size: 13px !important; }
 }
 .venue-tab { 
     flex: 1; padding: 10px; text-align: center; cursor: pointer;
-    font-weight: bold; font-size: 13px; color: var(--text-faint);
+    font-weight: bold; font-size: var(--fs-sm); color: var(--text-faint);
     border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; 
 }
 .venue-tab.active { color: var(--aiko-red); border-bottom-color: var(--aiko-red); }
@@ -393,21 +414,21 @@ button { font-size: 13px !important; }
 .modal-close { 
     position: absolute; top: 12px; right: 12px; width: 28px; height: 28px;
     background: var(--surface-muted); border-radius: 50%; display: flex; align-items: center;
-    justify-content: center; font-size: 18px; color: var(--text-muted); cursor: pointer; 
+    justify-content: center; font-size: var(--fs-lg); color: var(--text-muted); cursor: pointer; 
 }
 
 /* Rankings & Lists */
-.rank-number { display: inline-block; min-width: 28px; text-align: right; margin-right: 10px; flex-shrink: 0; font-size: 16px; font-weight: 800; font-style: italic; }
-.song-title, .venue-name { flex: 1; word-break: break-word; font-size: 16px; font-weight: 700; line-height: 1.4; }
-.song-count { white-space: nowrap; flex-shrink: 0; font-size: 15px; font-weight: bold; color: var(--text-muted); }
-.song-count span { font-size: 10px; font-weight: normal; margin-left: 2px; }
+.rank-number { display: inline-block; min-width: 28px; text-align: right; margin-right: 10px; flex-shrink: 0; font-size: var(--fs-md); font-weight: 800; font-style: italic; }
+.song-title, .venue-name { flex: 1; word-break: break-word; font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
+.song-count { white-space: nowrap; flex-shrink: 0; font-size: var(--fs-base); font-weight: bold; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.song-count span { font-size: var(--fs-micro); font-weight: normal; margin-left: 2px; }
 
 /* Live Cards & Labels */
 .live-card { position: relative; overflow: hidden; padding-bottom: 14px; border: 1px solid rgba(0,0,0,0.03); }
 .live-card-label {
   position: absolute; top: 16px; right: -42px; transform: rotate(45deg);
   background-color: var(--aiko-red); color: white; padding: 3px 0; width: 140px;
-  text-align: center; font-size: 11px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1;
+  text-align: center; font-size: var(--fs-caption); font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1;
 }
 /* Updated Colors with CSS Variables */
 .live-card-label.pop   { background-color: var(--color-pop); }
@@ -427,14 +448,14 @@ button { font-size: 13px !important; }
     animation: pulse-bg 1.5s infinite; background-color: var(--surface-muted); height: 80px;
     border-radius: 16px; margin-bottom: 12px; display: flex; align-items: center;
     justify-content: center; text-align: center; padding: 0 16px; 
-    color: var(--border-strong); font-weight: bold; font-size: 14px;
+    color: var(--border-strong); font-weight: bold; font-size: var(--fs-base);
 }
 @keyframes pulse-bg { 0% { background-color: var(--surface-muted); } 50% { background-color: var(--border); } 100% { background-color: var(--surface-muted); } }
 
 /* My LLDB specific styles */
 .attended-badge {
   display: inline-flex; align-items: center; gap: 4px;
-  background-color: var(--success-light); color: var(--success-dark); font-size: 10px; font-weight: bold;
+  background-color: var(--success-light); color: var(--success-dark); font-size: var(--fs-micro); font-weight: bold;
   padding: 2px 8px; border-radius: 99px; border: 1px solid var(--success-ring); margin-left: auto;
 }
 .attendance-toggle-container {
@@ -442,27 +463,27 @@ button { font-size: 13px !important; }
   background-color: var(--success-light); border: 1px solid var(--success-ring);
   padding: 12px 16px; border-radius: 12px; margin-bottom: 12px;
 }
-.attendance-toggle-label { font-weight: bold; color: var(--success); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.attendance-toggle-label { font-weight: bold; color: var(--success); font-size: var(--fs-base); display: flex; align-items: center; gap: 6px; }
 .user-memo-area {
   background-color: var(--surface); border: 1px dashed var(--border-strong); border-radius: 12px;
   padding: 12px; margin-bottom: 24px; position: relative;
 }
 .user-memo-area.has-content { background-color: var(--surface-faint); border-style: solid; }
-.memo-placeholder { text-align: center; color: var(--text-faint); font-size: 12px; cursor: pointer; padding: 8px; }
-.memo-content { font-size: 13px; color: var(--text); white-space: pre-wrap; line-height: 1.6; }
-.memo-link { display: block; margin-top: 8px; font-size: 12px; color: var(--info); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memo-placeholder { text-align: center; color: var(--text-faint); font-size: var(--fs-xs); cursor: pointer; padding: 8px; }
+.memo-content { font-size: var(--fs-sm); color: var(--text); white-space: pre-wrap; line-height: 1.6; }
+.memo-link { display: block; margin-top: 8px; font-size: var(--fs-xs); color: var(--info); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .memo-edit-btn {
   position: absolute; top: 8px; right: 8px;
   background: var(--surface-muted); color: var(--text-muted); border-radius: 6px; 
-  padding: 4px 8px; font-size: 11px; cursor: pointer; font-weight: bold;
+  padding: 4px 8px; font-size: var(--fs-caption); cursor: pointer; font-weight: bold;
 }
 .filter-toggle-row { display: flex; align-items: center; justify-content: flex-end; margin-top: 8px; }
-.filter-toggle-label { font-size: 11px; font-weight: bold; color: var(--text-muted); margin-right: 8px; }
+.filter-toggle-label { font-size: var(--fs-caption); font-weight: bold; color: var(--text-muted); margin-right: 8px; }
 
 /* Records Tab overrides */
-#user-song-ranking-container .rank-number { font-size: 16px; width: 28px; text-align: right; }
-#user-song-ranking-container .song-title { font-size: 16px; }
-#user-song-ranking-container .song-count { font-size: 15px; }
+#user-song-ranking-container .rank-number { font-size: var(--fs-md); width: 28px; text-align: right; }
+#user-song-ranking-container .song-title { font-size: var(--fs-md); }
+#user-song-ranking-container .song-count { font-size: var(--fs-base); }
 </style>
 </head>
 <body>
