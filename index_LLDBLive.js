@@ -1509,6 +1509,175 @@ function renderLiveList(records) {
 // Detailed Views
 // -----------------------------------------------------------
 
+
+// ===== 第4回後半: シェア・比較 =====
+function cleanTitleForCompare(s) {
+  return s.replace(/_アンコール(?: #\d+)?/g, '').replace(/#\d+$/g, '').trim();
+}
+function liveSongSet(rec) {
+  const set = new Set();
+  (rec.setlist || []).forEach(s => {
+    if (!s || s.includes('メドレー') || s === 'アンコール' || s.includes('MC')) return;
+    const c = cleanTitleForCompare(s);
+    if (c) set.add(c);
+  });
+  return set;
+}
+function isTourOngoing(rec) {
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+  const todayStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+  return allLiveRecords.some(r => r.shortTourName === rec.shortTourName && r.date > todayStr);
+}
+function buildShareText(rec, includeSetlist) {
+  let text = `${rec.date} ${rec.tourName}（${venueEraName(rec.venue, rec.date)}）\nLLDBで公演の記録を見たよ！ #aiko #LLDB`;
+  if (includeSetlist) {
+    const songs = [...liveSongSet(rec)];
+    text += '\n\n🎵 セットリスト\n' + songs.join(' / ');
+  }
+  return text;
+}
+function openShareModal() {
+  const rec = currentDisplayingRecord;
+  if (!rec) return;
+  const ongoing = isTourOngoing(rec);
+  let m = document.getElementById('share-modal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'share-modal';
+    m.className = 'modal-overlay';
+    m.style.display = 'none';
+    document.body.appendChild(m);
+  }
+  const link = `https://nokidochibi.github.io/LLDB/#/live/${rec.date}/${encodeURIComponent(rec.venue)}`;
+  m.innerHTML = `<div class="modal-content" style="max-width:480px;">
+    <button class="modal-close-btn" onclick="document.getElementById('share-modal').style.display='none'">×</button>
+    <h3 class="font-bold text-lg mb-2">この公演をシェア</h3>
+    ${ongoing ? '<p class="share-note">このツアーはまだ続いているので、セトリは伏せてシェアするよ（ネタバレ配慮）。</p>' : '<label class="share-check"><input type="checkbox" id="share-include-setlist" onchange="updateSharePreview()"> セトリも含める</label>'}
+    <textarea id="share-text" class="share-textarea" rows="6"></textarea>
+    <div class="share-btns">
+      <button class="share-btn-x" onclick="shareToX()">Xでシェア</button>
+      <button class="share-btn-copy" onclick="copyShareText()">コピー</button>
+      ${navigator.share ? '<button class="share-btn-copy" onclick="shareNative()">共有…</button>' : ''}
+    </div>
+  </div>`;
+  m.dataset.link = link;
+  updateSharePreview();
+  m.style.display = 'flex';
+}
+function updateSharePreview() {
+  const rec = currentDisplayingRecord;
+  const cb = document.getElementById('share-include-setlist');
+  const include = cb ? cb.checked : false;
+  const m = document.getElementById('share-modal');
+  document.getElementById('share-text').value = buildShareText(rec, include) + '\n' + m.dataset.link;
+}
+function shareToX() {
+  const text = document.getElementById('share-text').value;
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
+}
+function copyShareText() {
+  const text = document.getElementById('share-text').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('シェア文をコピーしたよ'));
+  }
+}
+function shareNative() {
+  const text = document.getElementById('share-text').value;
+  navigator.share({ text }).catch(() => {});
+}
+function openComparePicker() {
+  const rec = currentDisplayingRecord;
+  if (!rec) return;
+  let m = document.getElementById('compare-modal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'compare-modal';
+    m.className = 'modal-overlay';
+    m.style.display = 'none';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="modal-content" style="max-width:560px; max-height:85vh; overflow-y:auto;">
+    <button class="modal-close-btn" onclick="document.getElementById('compare-modal').style.display='none'">×</button>
+    <h3 class="font-bold text-lg mb-1">セトリを比べる</h3>
+    <p class="text-sm text-gray-500 mb-2">${rec.date} ${rec.tourName} と比べる公演を選んでね</p>
+    <input type="text" id="compare-search" class="compare-search" placeholder="日付・ツアー名・会場で検索" oninput="renderCompareList(this.value)">
+    <div id="compare-list"></div>
+    <div id="compare-result"></div>
+  </div>`;
+  m.style.display = 'flex';
+  renderCompareList('');
+}
+function renderCompareList(q) {
+  const el = document.getElementById('compare-list');
+  const rec = currentDisplayingRecord;
+  const qq = (q || '').trim();
+  const list = [...allLiveRecords].sort((a, b) => b.date.localeCompare(a.date))
+    .filter(r => !(r.date === rec.date && r.venue === rec.venue))
+    .filter(r => !qq || r.date.includes(qq) || r.tourName.includes(qq) || r.venue.includes(qq))
+    .slice(0, 20);
+  el.innerHTML = list.map(r => `<button class="compare-item" onclick="runCompare('${r.date}', '${r.venue.replace(/'/g, "\\'")}')">${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></button>`).join('') || '<p class="text-sm text-gray-500">見つからなかったよ</p>';
+}
+function runCompare(date, venue) {
+  const a = currentDisplayingRecord;
+  const b = allLiveRecords.find(r => r.date === date && r.venue === venue);
+  if (!a || !b) return;
+  const setA = liveSongSet(a), setB = liveSongSet(b);
+  const common = [...setA].filter(x => setB.has(x));
+  const onlyA = [...setA].filter(x => !setB.has(x));
+  const onlyB = [...setB].filter(x => !setA.has(x));
+  document.getElementById('compare-result').innerHTML = `
+    <div class="compare-result-box">
+      <p class="font-bold">共通 ${common.length}曲</p>
+      <p class="text-sm">${common.join(' / ') || 'なし'}</p>
+      <p class="font-bold mt-2">${a.date} だけ ${onlyA.length}曲</p>
+      <p class="text-sm">${onlyA.join(' / ') || 'なし'}</p>
+      <p class="font-bold mt-2">${b.date} だけ ${onlyB.length}曲</p>
+      <p class="text-sm">${onlyB.join(' / ') || 'なし'}</p>
+    </div>`;
+}
+function shareRecordsImage() {
+  const attended = allLiveRecords.filter(r => userUserData.attendedLives && userUserData.attendedLives[r.date]);
+  if (attended.length === 0) { showToast('参戦記録がまだないよ'); return; }
+  const songCount = {};
+  attended.forEach(r => liveSongSet(r).forEach(t => { songCount[t] = (songCount[t] || 0) + 1; }));
+  const topSongs = Object.entries(songCount).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  const venueCount = {};
+  attended.forEach(r => { const v = venueEraName(r.venue, r.date); venueCount[v] = (venueCount[v] || 0) + 1; });
+  const topVenue = Object.entries(venueCount).sort((x, y) => y[1] - x[1])[0];
+  const sorted = [...attended].sort((x, y) => x.date.localeCompare(y.date));
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200; canvas.height = 630;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#E63946'; ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 54px sans-serif';
+  ctx.fillText('🌸 わたしのaiko参戦記録', 60, 100);
+  ctx.font = 'bold 120px sans-serif';
+  ctx.fillText(attended.length + '公演', 60, 250);
+  ctx.font = '32px sans-serif';
+  ctx.fillText(`はじめて：${sorted[0].date} ${sorted[0].tourName}`, 60, 330);
+  ctx.fillText(`直近：${sorted[sorted.length - 1].date} ${sorted[sorted.length - 1].tourName}`, 60, 385);
+  if (topVenue) ctx.fillText(`いちばん行った会場：${topVenue[0]}（${topVenue[1]}回）`, 60, 440);
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('よく聴いた曲', 60, 510);
+  ctx.font = '30px sans-serif';
+  topSongs.forEach(([t, c], i) => ctx.fillText(`${i + 1}. ${t}（${c}回）`, 60, 555 + i * 40 - (topSongs.length > 2 ? 30 : 0)));
+  ctx.font = '24px sans-serif';
+  ctx.fillText('Love Like DataBase で記録中 #aiko #LLDB', 60, 610);
+  canvas.toBlob(blob => {
+    const file = new File([blob], 'lldb-records.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], text: `aikoのライブに${attended.length}回参戦したよ！ #aiko #LLDB` }).catch(() => {});
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lldb-records.png';
+      a.click();
+      showToast('画像を保存したよ');
+    }
+  }, 'image/png');
+}
+
 function showLiveDetail(rec) {
   // 修正：データがなくても中断せず、そのまま進む（読み込み完了後に自動更新されるため）
   
@@ -1833,6 +2002,8 @@ function showLiveDetail(rec) {
     <div class="sheet-header" id="sheet-header">
       <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
       <button class="sheet-fav-btn ${isFavLive(rec) ? 'fav-on' : ''}" onclick="toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)">${isFavLive(rec) ? '★' : '☆'}</button>
+      <button class="sheet-copy-btn" onclick="openShareModal()">シェア</button>
+      <button class="sheet-copy-btn" onclick="openComparePicker()">比べる</button>
       <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
     </div>
     <div id="detail-header-area" class="pt-3 cursor-pointer">

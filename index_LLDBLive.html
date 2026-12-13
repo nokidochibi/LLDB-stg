@@ -529,6 +529,16 @@ button { font-size: var(--fs-sm) !important; }
     .venue-facts-links a { font-size: var(--fs-xs); font-weight: 700; color: var(--info); border: 1px solid var(--info-ring); background: var(--info-light); border-radius: 99px; padding: 6px 12px; text-decoration: none; }
     .nav-badge { position: absolute; top: 2px; right: calc(50% - 16px); width: 9px; height: 9px; border-radius: 99px; background: var(--brand); display: none; }
     .fav-toggle-btn.active { background: #FFFBEB; border-color: #F59E0B; color: #B45309; }
+    .share-records-btn { width: 100%; min-height: 44px; border-radius: var(--radius-md); background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); border: none; }
+    .share-note { font-size: var(--fs-xs); color: var(--warning-dark); background: var(--warning-light); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 8px; }
+    .share-check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); margin-bottom: 8px; }
+    .share-textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; font-size: var(--fs-sm); background: var(--surface-faint); }
+    .share-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .share-btn-x { flex: 1; min-height: 44px; border-radius: var(--radius-md); background: #111827; color: #fff; font-weight: 700; border: none; }
+    .share-btn-copy { flex: 1; min-height: 44px; border-radius: var(--radius-md); background: var(--surface); color: var(--text-sub); font-weight: 700; border: 1px solid var(--border); }
+    .compare-search { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; font-size: var(--fs-sm); margin-bottom: 8px; background: var(--surface-faint); }
+    .compare-item { display: block; width: 100%; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); background: none; }
+    .compare-result-box { margin-top: 12px; background: var(--surface-faint); border-radius: var(--radius-md); padding: 12px; }
 #song-filter-input::placeholder { font-size: var(--fs-xs); }
 .input-clear-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; align-items: center; justify-content: center; border: none; background: transparent; color: var(--text-faint); cursor: pointer; }
 .clear-all-btn { background: var(--surface); color: var(--error); border: 1px solid var(--error); box-shadow: none; }
@@ -860,6 +870,9 @@ details > summary { min-height: 44px; line-height: 1.3; }
   </div>
 
   <div id="records-content" class="hidden">
+    <div class="mb-3">
+      <button class="share-records-btn" onclick="shareRecordsImage()">🖼️ 参戦記録を画像でシェア</button>
+    </div>
     <div class="mb-5">
       <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> あなたの年別参戦回数</h3>
       <div class="card-base bg-white p-2">
@@ -1015,7 +1028,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261213r8"></script>
+<script src="index_LLDBLive.js?v=20261213r9"></script>
 
 </body>
 </html>

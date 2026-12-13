@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E63946">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LLDB">
     <title>Love Like DataBase</title>
     <meta name="theme-color" content="#E63946">
 
@@ -1704,6 +1709,11 @@ const modal = document.getElementById('mylldb-modal');
         function gsGoSong(t) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/song/' + encodeURIComponent(t)); }
         function gsGoLive(date, venue) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute(`#/live/${date}/${encodeURIComponent(venue)}`); }
         function gsGoVenue(key) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/venue/' + encodeURIComponent(key)); }
+    </script>
+<script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
     </script>
 </body>
 </html>
