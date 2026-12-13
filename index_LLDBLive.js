@@ -1230,12 +1230,27 @@ function scrollToCard(year, month) {
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+let songTitleSetCache = null;
+function getSongTitleSet() {
+  if (songTitleSetCache) return songTitleSetCache;
+  const set = new Set();
+  allLiveRecords.forEach(rec => {
+    (rec.setlist || []).forEach(s => {
+      if (s === '__MEDLEY_START__' || s === '__MEDLEY_END__') return;
+      set.add(s.replace(/_アンコール/g, '').replace(/#\d+$/g, '').trim().toLowerCase());
+    });
+  });
+  songTitleSetCache = set;
+  return set;
+}
+
 function applyFilters() {
   const songFilterInput = document.getElementById('song-filter-input');
-  const songExact = songFilterInput.value.includes('※楽曲タブから選択');
   let songFilterValue = songFilterInput.value;
   // ★修正: 環境によって文字化けしないよう、全角・半角それぞれ明示的に指定して確実に消去する
   songFilterValue = songFilterValue.replace(' ※楽曲タブから選択', '').replace(' ※楽曲タブから選択', '').replace('※楽曲タブから選択', '').replace('（楽曲タブから選択）', '').replace('(メドレー除外)', '').trim();
+  // ★入力が実在する曲名と完全一致したら、その曲だけに絞る（部分一致の誤解防止）
+  const songExact = songFilterInput.value.includes('※楽曲タブから選択') || getSongTitleSet().has(songFilterValue.toLowerCase());
 
   const isMedleyIncluded = document.getElementById('medley-toggle').checked;
   const isAttendedOnly = document.getElementById('attended-filter-toggle').checked; // ←この1行を復活させます
@@ -2666,7 +2681,7 @@ function renderVoteRanking(container, rankings) {
    // アコーディオンUI (全件表示)
     html += `
     <details class="card-base bg-white p-0 shadow-sm border border-gray-100 overflow-hidden group">
-      <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer list-none bg-white">
+      <summary class="flex items-center justify-between px-4 py-1.5 cursor-pointer list-none bg-white">
         <div class="text-sm font-bold text-gray-700 pr-2">
           <span class="text-aiko-red mr-1">Q${index + 1}.</span> ${q.title}
         </div>
