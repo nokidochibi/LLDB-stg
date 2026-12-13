@@ -32,14 +32,54 @@
            1. Base & Theme Colors (Navy Theme)
            ========================================= */
         :root {
-            --bg-color: #F8F9FA;       /* New Background Color (Off-White) */
-            --header-bg: #F8F9FA;
-            --accent-color: #1D3557;   /* New Theme Color (Navy) */
-            --accent-light: #e0e7ff;   /* Light Indigo for backgrounds */
-            --bar-color: #1D3557;
-            --text-main: #334155;
-            /* ナビゲーションの高さを85pxに統一 */
-            --nav-height: 85px;        
+            /* カラーパレット（A1: 全ファイル共通トークン） */
+            --brand: #E63946;        /* メインの赤（主ボタン・強調） */
+            --brand-dark: #C1273B;   /* hover */
+            --brand-light: #FDECEC;  /* 薄い背景 */
+            --brand-ring: #F5B5BC;   /* フォーカスリング */
+            --pink: #FF69B4;         /* aikoピンク */
+            --app-live: #E63946;     /* アプリ識別色: Live */
+            --app-trends: var(--app-trends);   /* アプリ識別色: Trends */
+            --app-song: #F4A261;     /* アプリ識別色: Song Helper */
+            --app-song-dark: #EA580C;
+            --app-song-light: #FFF7ED;
+            --app-history: #2A9D8F;  /* アプリ識別色: History */
+            --type-pop: #FF6B6B;     /* 種別: Pop */
+            --type-rock: #54A0FF;    /* 種別: Rock */
+            --type-aloha: #FFC048;   /* 種別: Aloha */
+            --type-event: #B2BEC3;   /* 種別: Event */
+            --success: #1F7A6F;      /* 成功・同期中 */
+            --success-dark: #4D7C0F;
+            --success-light: #E0F2F1;
+            --success-ring: #BEF264;
+            --warning: #D97706;      /* 注意 */
+            --warning-dark: #854D0E;
+            --warning-light: #FEFCE8;
+            --warning-ring: #FEF08A;
+            --error: #B4232A;        /* エラー（ブランド赤より暗く、文言と併用） */
+            --error-light: #FEF2F2;
+            --info: #0284C7;         /* 情報・リンク */
+            --info-light: #F0F9FF;
+            --info-ring: #BAE6FD;
+            --bg: var(--bg);
+            --surface: var(--surface);
+            --surface-muted: #F1F5F9;
+            --surface-faint: #F8FAFC;
+            --text: var(--text);
+            --text-strong: #1E293B;
+            --text-sub: var(--text-sub);
+            --text-muted: #64748B;
+            --text-faint: #94A3B8;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            /* 旧トークン名（互換用エイリアス） */
+            --bg-color: var(--bg);
+            --header-bg: var(--bg);
+            --accent-color: var(--app-trends);
+            --accent-light: var(--brand-light);
+            --bar-color: var(--app-trends);
+            --text-main: var(--text);
+            --nav-height: 85px;
             --sticky-offset: 0px;
             --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
@@ -81,7 +121,7 @@
         .subtitle {
             text-align: left;
             font-size: 0.75em;
-            color: #94a3b8;
+            color: var(--text-faint);
             margin: 5px 0 5px 15px;
             display: block;
         }
@@ -91,7 +131,7 @@
             text-align: center;
             margin: 0 10px;
             padding: 10px;
-            background-color: #fff; /* ボタンエリアは白のまま */
+            background-color: var(--surface); /* ボタンエリアは白のまま */
             border-radius: 12px;
             display: flex;
             flex-wrap: wrap;
@@ -123,8 +163,8 @@
             display: none;
             margin: 8px 10px 12px 10px;
             padding: 12px 16px;
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1px solid #fde68a;
+            background: linear-gradient(135deg, var(--warning-light) 0%, var(--warning-light) 100%);
+            border: 1px solid var(--warning-ring);
             border-radius: 16px;
             box-shadow: var(--card-shadow);
             align-items: center;
@@ -138,12 +178,12 @@
         .compare-hint-text {
             font-size: 11px;
             font-weight: 700;
-            color: #b45309;
+            color: var(--warning-dark);
             line-height: 1.4;
         }
         .btn-compare-launch {
-            background-color: #f59e0b;
-            color: #ffffff;
+            background-color: var(--warning);
+            color: var(--surface);
             font-weight: 900;
             font-size: 13px;
             padding: 10px 16px;
@@ -159,7 +199,7 @@
         }
         .btn-compare-launch:active {
             transform: scale(0.96);
-            background-color: #d97706;
+            background-color: var(--warning);
         }
         .compare-toggle-btn {
             font-size: 10px;
@@ -177,20 +217,20 @@
         }
         /* 比較モードONの時：グレー文字色 */
         .compare-toggle-btn.mode-on {
-            background-color: #f1f5f9;
-            color: #64748b;
-            border: 1px solid #cbd5e1;
+            background-color: var(--surface-muted);
+            color: var(--text-muted);
+            border: 1px solid var(--border-strong);
         }
         /* 比較モードOFFの時：山吹色文字色 */
         .compare-toggle-btn.mode-off {
-            background-color: #fffbeb;
-            color: #d97706;
-            border: 1px solid #fde68a;
+            background-color: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid var(--warning-ring);
         }
         .compare-check-input {
             width: 18px;
             height: 18px;
-            accent-color: #f59e0b;
+            accent-color: var(--warning);
             cursor: pointer;
         }
         /* テーブルコンテナ */
@@ -207,7 +247,7 @@
             top: -22px;
             right: 8px;
             font-size: 0.7em;
-            color: #64748b;
+            color: var(--text-muted);
             z-index: 2;
             font-family: monospace;
             background-color: rgba(248, 249, 250, 0.8);
@@ -220,7 +260,7 @@
             border-collapse: separate;
             border-spacing: 0;
             box-shadow: var(--card-shadow);
-            background-color: #fff;
+            background-color: var(--surface);
             box-sizing: border-box;
             table-layout: fixed;
             border-radius: 16px;
@@ -257,7 +297,7 @@
         th:last-child { border-top-right-radius: 12px; }
         td {
             padding: 10px 4px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--surface-muted);
             word-break: break-word;
             white-space: normal;
             vertical-align: middle;
@@ -265,14 +305,14 @@
             text-overflow: ellipsis;
             background-color: white;
         }
-        tr:nth-child(even) td { background-color: #fcfcfc; }
+        tr:nth-child(even) td { background-color: var(--surface-faint); }
         tr:last-child td:first-child { border-bottom-left-radius: 12px; }
         tr:last-child td:last-child { border-bottom-right-radius: 12px; }
         /* ソートアイコン */
         .sortable th::after {
             content: ''; display: inline-block; vertical-align: middle; margin-left: 2px;
             width: 0; height: 0;
-            border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #cbd5e1;
+            border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--border-strong);
         }
         .sortable th.asc::after {
             border-bottom: 4px solid var(--accent-color); border-top: none;
@@ -290,7 +330,7 @@
         @media (min-width: 1025px) {
             th { font-size: 0.9em; }
             td { font-size: 1em; }
-            th:nth-child(1), td:nth-child(1) { width: 8.3%; text-align: center; font-weight: bold; color: #94a3b8; padding: 12px 1px; }
+            th:nth-child(1), td:nth-child(1) { width: 8.3%; text-align: center; font-weight: bold; color: var(--text-faint); padding: 12px 1px; }
             th:nth-child(2), td:nth-child(2) { width: 39.2%; text-align: left; padding-right: 15px; }
             th:nth-child(3), td:nth-child(3) { width: 15%; text-align: right; font-weight: bold; padding: 0 10px; }
             th:nth-child(4), td:nth-child(4) { width: 12.5%; text-align: center; }
@@ -307,7 +347,7 @@
                 width: 6.7%; 
                 text-align: center; 
                 font-weight: bold; 
-                color: #94a3b8;
+                color: var(--text-faint);
                 text-overflow: clip; 
                 padding: 8px 1px;
             }
@@ -336,7 +376,7 @@
                 width: 8.7%; 
                 text-align: center; 
                 font-weight: bold; 
-                color: #94a3b8; 
+                color: var(--text-faint); 
                 font-size: 11px; 
                 text-overflow: clip; 
                 padding: 12px 1px;
@@ -364,7 +404,7 @@
         /* セル内装飾 */
         a { color: var(--text-main); text-decoration: none; display: block; }
         /* display: block から display: inline に変更し、改行されないように修正 */
-        a small { color: #64748b; font-size: 0.85em; display: inline; }
+        a small { color: var(--text-muted); font-size: 0.85em; display: inline; }
         
         .views-number {
             display: block;
@@ -376,7 +416,7 @@
             font-size: 1.1em; /* ★ここを追加 (サイズを1.1倍に) */
         }
         .views-graph-container {
-            width: 100%; height: 4px; background-color: #f1f5f9; border-radius: 2px; margin-top: 3px; overflow: hidden;
+            width: 100%; height: 4px; background-color: var(--surface-muted); border-radius: 2px; margin-top: 3px; overflow: hidden;
         }
         .views-graph-bar {
             height: 100%; background-color: var(--bar-color); width: 0; transition: width 0.5s ease-out;
@@ -394,17 +434,17 @@
             border-radius: 4px;
             font-size: 10px;
             font-weight: bold;
-            color: #fff;
+            color: var(--surface);
             margin-right: 4px;
             margin-bottom: 2px;
             vertical-align: text-bottom;
             white-space: nowrap;
             line-height: 1.2;
         }
-        .tag-mv { background-color: #e11d48; } /* Rose-600 */
-        .tag-live { background-color: #0284c7; } /* Sky-600 */
-        .tag-ny { background-color: #d97706; } /* Amber-600 */
-        .tag-other { background-color: #64748b; } /* Slate-500 - 復活 */
+        .tag-mv { background-color: var(--brand); } /* Rose-600 */
+        .tag-live { background-color: var(--info); } /* Sky-600 */
+        .tag-ny { background-color: var(--warning); } /* Amber-600 */
+        .tag-other { background-color: var(--text-muted); } /* Slate-500 - 復活 */
 
         /* =========================================
            3. UI Components (Modal, Footer, Tabs)
@@ -417,7 +457,7 @@
             left: 0;
             right: 0;
             display: flex !important;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid var(--border);
             z-index: 50;
             width: 100%;
             background-color: rgba(255, 255, 255, 0.95);
@@ -441,7 +481,7 @@
             justify-content: flex-start; 
             padding-top: 12px;
             gap: 4px; 
-            color: #94a3b8; 
+            color: var(--text-faint); 
             background-color: transparent;
             padding-bottom: 0;
             cursor: pointer; 
@@ -472,21 +512,21 @@
         }
         .modal.open { display: flex; }
         .modal-content {
-            background-color: #fff; margin: auto; padding: 20px;
-            border: 1px solid #e2e8f0; width: 90%; max-width: 600px;
+            background-color: var(--surface); margin: auto; padding: 20px;
+            border: 1px solid var(--border); width: 90%; max-width: 600px;
             border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
             position: relative;
         }
         .close {
             position: absolute; top: 10px; right: 15px;
-            color: #94a3b8; font-size: 28px; font-weight: bold; cursor: pointer;
+            color: var(--text-faint); font-size: 28px; font-weight: bold; cursor: pointer;
         }
         .graph-title {
             text-align: center; font-size: 1.1em; color: var(--text-main);
             margin-bottom: 20px; font-weight: bold; padding-right: 20px;
         }
-        #loading, #error { text-align: center; padding: 40px; color: #64748b; font-size: 0.9em; }
-        #error { color: #ef4444; }
+        #loading, #error { text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9em; }
+        #error { color: var(--error); }
 
         .follower-card {
             background: white; border-radius: 16px; padding: 20px;
@@ -495,7 +535,7 @@
         }
         
         .spinner {
-            border: 3px solid #e2e8f0;
+            border: 3px solid var(--border);
             border-top: 3px solid var(--accent-color);
             border-radius: 50%; width: 24px; height: 24px;
             animation: spin 1s linear infinite;
