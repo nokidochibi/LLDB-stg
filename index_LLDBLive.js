@@ -1424,6 +1424,7 @@ function showLiveDetail(rec) {
   backBtn.style.display = 'none';
 
   const detailContainer = document.getElementById('live-detail');
+  if (detailContainer.parentNode !== document.body) document.body.appendChild(detailContainer);
   detailContainer.classList.add('detail-sheet');
   detailContainer.style.display = 'block';
   detailContainer.scrollTop = 0;
@@ -1707,6 +1708,7 @@ function showLiveDetail(rec) {
   // --- 年齢計算ロジック (End) ---
 
   detailContainer.innerHTML = `
+    <div class="sheet-grab"></div>
     <div class="sheet-header" id="sheet-header">
       <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
       <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
@@ -1886,9 +1888,11 @@ function openRoute(route, retry) {
   } else if (kind === 'venue' && parts[1]) {
     const query = decodeURIComponent(parts.slice(1).join('/'));
     const keys = [...new Set(allLiveRecords.map(r => `${normalizeVenue(r.venue, r.date)} (${r.region})`))];
+    const qBase = query.replace(/ \([^)]*\)$/, '');
+    const qParts = qBase.split(' / ').map(p => p.trim()).filter(Boolean);
     let key = keys.find(k => k === query)
-      || keys.find(k => k.includes(query))
-      || keys.find(k => venueSearchText(k.replace(/ \([^)]*\)$/, '')).includes(query.replace(/ \([^)]*\)$/, '')));
+      || keys.find(k => k.includes(qBase))
+      || keys.find(k => { const st = venueSearchText(k.replace(/ \([^)]*\)$/, '')); return qParts.some(p => st.includes(p) || k.includes(p)); });
     switchToTab('venue');
     if (key) selectVenue(key);
   }
