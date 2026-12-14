@@ -517,6 +517,7 @@ button { font-size: var(--fs-sm) !important; }
 .jump-chip.active { background: var(--app-live); color: #fff; border-color: var(--app-live); }
 .jump-chip-month.active { background: var(--brand); border-color: var(--brand); }
 .sort-toggle-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 10px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
+    .random-live-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 700; color: var(--text-sub); white-space: nowrap; cursor: pointer; }
 .live-card { scroll-margin-top: 104px; }
     #app { overflow-anchor: none; }
     .fav-star { position: absolute; top: 8px; right: 10px; font-size: 20px; line-height: 1; color: #CBD5E1; background: none; border: none; padding: 6px; z-index: 2; }
@@ -635,10 +636,6 @@ details > summary { min-height: 44px; line-height: 1.3; }
 <main id="main-content" style="opacity: 0; transition: opacity 0.5s;">
   <div id="live-detail" style="display:none"></div>
 
-  <div id="tab-home" class="tab-content" style="display:none">
-    <div id="home-content" class="px-3 pt-3"></div>
-  </div>
-
   <div id="tab-search" class="tab-content" style="display:block">
     <p class="text-right text-[11px] text-gray-400 mb-2"><span id="last-update-date"></span></p>
     <div class="card-base bg-white border-0">
@@ -659,18 +656,21 @@ details > summary { min-height: 44px; line-height: 1.3; }
     </div>
   </div>
 
+  <div class="flex gap-2 items-center mb-2">
+    <div class="relative flex-1">
+        <input type="text" id="song-filter-input" placeholder="曲名で絞り込み（入力／タブ選択）" class="w-full bg-gray-50 border-gray-200" style="padding-right: 44px;">
+        <button id="song-filter-clear" class="input-clear-btn" aria-label="曲名の絞り込みを消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+
   <div class="flex flex-col gap-2 mb-2">
-    <select id="tour-select" class="w-full text-gray-700 bg-gray-50 border-gray-200"><option value="">すべてのライブ</option><option value="pop">Love Like Pop</option><option value="rock">Love Like Rock</option><option value="aloha">Love Like Aloha</option><option value="other">その他のEvent</option></select>
     <div class="flex gap-2">
       <select id="year-select" class="flex-1 text-gray-700 bg-gray-50 border-gray-200"><option value="">すべての年</option></select>
       <select id="region-select" class="flex-1 text-gray-700 bg-gray-50 border-gray-200"><option value="">すべての都道府県</option></select>
     </div>
-  </div>
-
-  <div class="flex gap-2 items-center">
-    <div class="relative flex-1">
-        <input type="text" id="song-filter-input" placeholder="曲名で絞り込み（入力／タブ選択）" class="w-full bg-gray-50 border-gray-200" style="padding-right: 44px;">
-        <button id="song-filter-clear" class="input-clear-btn" aria-label="曲名の絞り込みを消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div class="flex gap-2">
+      <select id="tour-select" class="text-gray-700 bg-gray-50 border-gray-200" style="flex:none;width:calc(50% - 4px);"><option value="">すべてのライブ</option><option value="pop">Love Like Pop</option><option value="rock">Love Like Rock</option><option value="aloha">Love Like Aloha</option><option value="other">その他のEvent</option></select>
+      <button id="random-live-btn" class="random-live-btn" onclick="openRandomLive()">🎲 ランダム</button>
     </div>
   </div>
 </div>
@@ -688,7 +688,6 @@ details > summary { min-height: 44px; line-height: 1.3; }
     <div class="jump-sticky">
       <div class="flex items-center justify-between mb-2">
         <div id="jump-bar" class="jump-bar" aria-label="年月ジャンプ"></div>
-        <button id="fav-toggle-btn" class="fav-toggle-btn sort-toggle-btn" onclick="toggleFavOnly(this)">⭐ お気に入り</button>
         <button id="sort-toggle-btn" class="sort-toggle-btn" aria-label="公演の並び順を切り替える">新しい順 <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i></button>
       </div>
       <div class="flex items-center gap-2">
@@ -1036,10 +1035,6 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
 <nav>
   <div class="flex w-full">
-    <a href="#" class="tab-item" data-tab="home" style="position:relative;"><span class="nav-badge" id="home-badge"></span>
-      <i data-lucide="home" style="width:24px;height:24px"></i>
-      <span class="text-[10px] font-bold">ホーム</span>
-    </a>
     <a href="#" class="tab-item active" data-tab="search">
       <i data-lucide="calendar-days" style="width:24px;height:24px"></i>
       <span class="text-[10px] font-bold">公演</span>
@@ -1066,7 +1061,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261214r1"></script>
+<script src="index_LLDBLive.js?v=20261215r1"></script>
 
 
 <script>

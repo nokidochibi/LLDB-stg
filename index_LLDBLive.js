@@ -372,9 +372,7 @@ renderRecordsTab();
       
       // ★修正: 分析が終わったこのタイミングでフラグを立てる
       isFullDataLoaded = true;
-      if (document.querySelector('.tab-item.active')?.dataset.tab === 'home') renderHome();
       songTitleSetCache = null;
-      checkNewLives();
       if (pendingRoute) { const r = pendingRoute; pendingRoute = null; openRoute(r); }
       if (loadingEmojiInterval) {
           clearInterval(loadingEmojiInterval);
@@ -640,7 +638,7 @@ function renderTotalLiveCategorySummary(targetSong = null) {
   const banner = document.getElementById('selected-song-banner');
   if (banner) {
     if (targetSong) {
-      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span><button class="fav-song-btn ${isFavSong(targetSong) ? 'fav-on' : ''}" onclick="toggleFavSong('${targetSong.replace(/'/g, "\\'")}', this)">${isFavSong(targetSong) ? '★ お気に入り' : '☆ お気に入り'}</button><button class="songhelper-link" onclick="requestSongHelper('${targetSong.replace(/'/g, "\\'")}')">🎧 SongHelperで歌詞を見る</button>`;
+      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span><button class="songhelper-link" onclick="requestSongHelper('${targetSong.replace(/'/g, "\\'")}')">🎧 SongHelperで歌詞を見る</button>`;
       banner.style.display = 'block';
     } else {
       banner.style.display = 'none';
@@ -1315,73 +1313,6 @@ function getSongTitleSet() {
 }
 
 
-// ===== 第4回: お気に入り・最近見た公演・更新バッジ =====
-let favOnly = false;
-function loadFavorites() {
-  try { return JSON.parse(localStorage.getItem('lldb_favorites_v1')) || { lives: [], songs: [] }; } catch (e) { return { lives: [], songs: [] }; }
-}
-function saveFavorites(f) { try { localStorage.setItem('lldb_favorites_v1', JSON.stringify(f)); } catch (e) {} }
-function favLiveKey(rec) { return rec.date + '|' + rec.venue; }
-function isFavLive(rec) { return loadFavorites().lives.includes(favLiveKey(rec)); }
-function toggleFavOnly(btn) {
-  favOnly = !favOnly;
-  if (btn) btn.classList.toggle('active', favOnly);
-  applyFilters();
-}
-function toggleFavLive(date, venue, btn) {
-  const f = loadFavorites();
-  const k = date + '|' + venue;
-  const i = f.lives.indexOf(k);
-  if (i >= 0) f.lives.splice(i, 1); else f.lives.push(k);
-  saveFavorites(f);
-  if (btn) { btn.classList.toggle('fav-on', i < 0); btn.textContent = i < 0 ? '★' : '☆'; }
-  if (favOnly) applyFilters();
-  const homeEl = document.getElementById('tab-home');
-  if (homeEl && homeEl.style.display !== 'none') renderHome();
-}
-function isFavSong(title) { return loadFavorites().songs.includes(title); }
-function toggleFavSong(title, btn) {
-  const f = loadFavorites();
-  const i = f.songs.indexOf(title);
-  if (i >= 0) f.songs.splice(i, 1); else f.songs.push(title);
-  saveFavorites(f);
-  if (btn) { btn.classList.toggle('fav-on', i < 0); btn.textContent = i < 0 ? '★ お気に入り' : '☆ お気に入り'; }
-}
-function pushRecentLive(rec) {
-  try {
-    let arr = JSON.parse(localStorage.getItem('lldb_recent_lives')) || [];
-    arr = arr.filter(x => !(x.date === rec.date && x.venue === rec.venue));
-    arr.unshift({ date: rec.date, venue: rec.venue });
-    localStorage.setItem('lldb_recent_lives', JSON.stringify(arr.slice(0, 10)));
-  } catch (e) {}
-}
-function getRecentLives() {
-  try { return JSON.parse(localStorage.getItem('lldb_recent_lives')) || []; } catch (e) { return []; }
-}
-let newLivesCache = [];
-function checkNewLives() {
-  try {
-    const maxDate = allLiveRecords.reduce((m, r) => r.date > m ? r.date : m, '');
-    const seen = JSON.parse(localStorage.getItem('lldb_seen_state') || 'null');
-    if (!seen) {
-      localStorage.setItem('lldb_seen_state', JSON.stringify({ maxDate, count: allLiveRecords.length }));
-      newLivesCache = [];
-      return;
-    }
-    newLivesCache = allLiveRecords.filter(r => r.date > seen.maxDate);
-    const badge = document.getElementById('home-badge');
-    if (badge) badge.style.display = newLivesCache.length > 0 ? 'block' : 'none';
-  } catch (e) {}
-}
-function markLivesSeen() {
-  try {
-    const maxDate = allLiveRecords.reduce((m, r) => r.date > m ? r.date : m, '');
-    localStorage.setItem('lldb_seen_state', JSON.stringify({ maxDate, count: allLiveRecords.length }));
-    const badge = document.getElementById('home-badge');
-    if (badge) badge.style.display = 'none';
-  } catch (e) {}
-}
-
 function applyFilters() {
   const songFilterInput = document.getElementById('song-filter-input');
   let songFilterValue = songFilterInput.value;
@@ -1465,7 +1396,6 @@ function applyFilters() {
       (!filters.region || rec.region == filters.region);
   });
 
-  if (favOnly) { const favSet = new Set(loadFavorites().lives); filteredRecords = filteredRecords.filter(r => favSet.has(favLiveKey(r))); }
   document.getElementById('display-count').textContent = filteredRecords.length;
   document.getElementById('total-count').textContent = allLiveRecords.length;
   
@@ -1505,9 +1435,7 @@ function renderLiveList(records) {
     card.className = 'card-base live-card cursor-pointer hover:shadow-md transition bg-white';
     card.dataset.year = rec.date.slice(0, 4);
     card.dataset.month = rec.date.slice(5, 7);
-    const favOn = isFavLive(rec);
     card.innerHTML = `
-      <button class="fav-star ${favOn ? 'fav-on' : ''}" aria-label="お気に入り" onclick="event.stopPropagation(); toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)">${favOn ? '★' : '☆'}</button>
       <div class="live-card-label ${labelType}">${labelText}</div>
       <div class="flex items-center gap-2 mt-1">
           <p class="text-gray-500 font-medium text-xs">${rec.date} (${rec.dayOfWeek})</p>
@@ -1603,61 +1531,6 @@ function shareNative() {
   const text = document.getElementById('share-text').value;
   navigator.share({ text }).catch(() => {});
 }
-function openComparePicker() {
-  const rec = currentDisplayingRecord;
-  if (!rec) return;
-  let m = document.getElementById('compare-modal');
-  if (!m) {
-    m = document.createElement('div');
-    m.id = 'compare-modal';
-    m.className = 'modal-overlay';
-    m.style.display = 'none';
-    document.body.appendChild(m);
-  }
-  m.innerHTML = `<div class="modal-content" style="max-width:560px; max-height:85vh; overflow-y:auto;">
-    <button class="modal-close-btn" onclick="document.getElementById('compare-modal').style.display='none'">×</button>
-    <h3 class="font-bold text-lg mb-1">セトリを比べる</h3>
-    <p class="text-sm text-gray-500 mb-2">${rec.date} ${rec.tourName} と比べる公演を選んでね</p>
-    <input type="text" id="compare-search" class="compare-search" placeholder="日付・ツアー名・会場で検索" oninput="renderCompareList(this.value)">
-    <div id="compare-list"></div>
-    <div id="compare-result"></div>
-  </div>`;
-  m.style.display = 'flex';
-  renderCompareList('');
-}
-function renderCompareList(q) {
-  const el = document.getElementById('compare-list');
-  const rec = currentDisplayingRecord;
-  const qq = (q || '').trim();
-  const list = [...allLiveRecords].sort((a, b) => b.date.localeCompare(a.date))
-    .filter(r => !(r.date === rec.date && r.venue === rec.venue))
-    .filter(r => !qq || r.date.includes(qq) || r.tourName.includes(qq) || r.venue.includes(qq))
-    .slice(0, 20);
-  el.innerHTML = list.map(r => `<button class="compare-item" onclick="runCompare('${r.date}', '${r.venue.replace(/'/g, "\\'")}', this)">${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></button>`).join('') || '<p class="text-sm text-gray-500">見つからなかったよ</p>';
-}
-function runCompare(date, venue, btn) {
-  const a = currentDisplayingRecord;
-  const b = allLiveRecords.find(r => r.date === date && r.venue === venue);
-  if (!a || !b) return;
-  // ★修正(2026-12-14): 選んだ公演に印を付け、結果へスクロールして反応を見えるようにする
-  document.querySelectorAll('.compare-item.selected').forEach(el => el.classList.remove('selected'));
-  if (btn) btn.classList.add('selected');
-  const setA = liveSongSet(a), setB = liveSongSet(b);
-  const common = [...setA].filter(x => setB.has(x));
-  const onlyA = [...setA].filter(x => !setB.has(x));
-  const onlyB = [...setB].filter(x => !setA.has(x));
-  const resultEl = document.getElementById('compare-result');
-  resultEl.innerHTML = `
-    <div class="compare-result-box">
-      <p class="font-bold">共通 ${common.length}曲</p>
-      <p class="text-sm">${common.join(' / ') || 'なし'}</p>
-      <p class="font-bold mt-2">${a.date} だけ ${onlyA.length}曲</p>
-      <p class="text-sm">${onlyA.join(' / ') || 'なし'}</p>
-      <p class="font-bold mt-2">${b.date} だけ ${onlyB.length}曲</p>
-      <p class="text-sm">${onlyB.join(' / ') || 'なし'}</p>
-    </div>`;
-  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
 function shareRecordsImage() {
   const attended = allLiveRecords.filter(r => userUserData.attendedLives && userUserData.attendedLives[r.date]);
   if (attended.length === 0) { showLiveToast('参戦記録がまだないよ'); return; }
@@ -1707,7 +1580,6 @@ function showLiveDetail(rec) {
   safeTrackEvent('select_content', { content_type: 'live_detail', item_id: rec.date, item_name: rec.tourName });
 
   lastScrollPosition = document.getElementById('app').scrollTop;
-  pushRecentLive(rec);
 
   document.body.classList.add('detail-view');
   currentDisplayingRecord = rec;
@@ -2019,11 +1891,9 @@ function showLiveDetail(rec) {
     <div class="sheet-header" id="sheet-header">
       <div class="sheet-header-row">
         <button class="sheet-close-btn" onclick="hideDetailView()" aria-label="公演一覧へ戻る"><i data-lucide="x" class="w-4 h-4"></i> 公演一覧へ</button>
-        <button class="sheet-fav-btn ${isFavLive(rec) ? 'fav-on' : ''}" onclick="toggleFavLive('${rec.date}', '${rec.venue.replace(/'/g, "\\'")}', this)" aria-label="お気に入り">${isFavLive(rec) ? '★' : '☆'}</button>
       </div>
       <div class="sheet-header-row sheet-header-actions">
         <button class="sheet-copy-btn" onclick="openShareModal()">シェア</button>
-        <button class="sheet-copy-btn" onclick="openComparePicker()">比べる</button>
         <button class="sheet-copy-btn" onclick="copyLiveLink()"><i data-lucide="link-2" class="w-4 h-4"></i> リンクをコピー</button>
       </div>
     </div>
@@ -2264,91 +2134,6 @@ function computeAnniversaries() {
   return out;
 }
 
-function renderHome() {
-  const el = document.getElementById('home-content');
-  if (!el) return;
-  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
-  const todayStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
-
-  const anniv = computeAnniversaries();
-  let annivHtml = '';
-  if (anniv.length > 0) {
-    annivHtml = anniv.map(ev => {
-      if (ev.type === 'live') {
-        const y = today.getFullYear() - parseInt(ev.data.year);
-        return `<button class="home-anniv-item" onclick="showLiveDetailByDate('${ev.data.date}', '${ev.data.venue.replace(/'/g, "\\'")}')"><span class="home-anniv-badge">🎤 ${y}年前</span><span>${ev.data.date} ${ev.data.tourName}<br><small>${venueEraName(ev.data.venue, ev.data.date)}</small></span></button>`;
-      }
-      const y = today.getFullYear() - new Date(ev.data.releaseDate).getFullYear();
-      return `<button class="home-anniv-item" onclick="goSongTabSearch('${ev.data.title.replace(/'/g, "\\'")}')"><span class="home-anniv-badge">💿 ${y}年前</span><span>${ev.data.title}<br><small>${ev.data.type} 発売</small></span></button>`;
-    }).join('');
-  } else {
-    annivHtml = '<p class="text-sm text-gray-500">今日は記念日がなかったよ。また明日ね。</p>';
-  }
-
-  const future = allLiveRecords.filter(r => r.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const latest = [...allLiveRecords].sort((a, b) => b.date.localeCompare(a.date))[0];
-  let nextHtml = '';
-  if (future) {
-    const days = Math.round((new Date(future.date) - new Date(todayStr)) / 86400000);
-    nextHtml = `<button class="home-next-live" onclick="showLiveDetailByDate('${future.date}', '${future.venue.replace(/'/g, "\\'")}')"><span class="home-next-days">あと${days}日</span><span>${future.date} ${future.tourName}<br><small>${venueEraName(future.venue, future.date)}</small></span></button>`;
-  } else if (latest) {
-    nextHtml = `<button class="home-next-live" onclick="showLiveDetailByDate('${latest.date}', '${latest.venue.replace(/'/g, "\\'")}')"><span class="home-next-days">直近</span><span>${latest.date} ${latest.tourName}<br><small>${venueEraName(latest.venue, latest.date)}</small></span></button>`;
-  }
-
-  let newHtml = '';
-  if (newLivesCache.length > 0) {
-    newHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">🆕 新しい公演が追加されたよ</h3>` +
-      newLivesCache.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') + `</div>`;
-  }
-  const favs = loadFavorites();
-  const favLives = favs.lives.map(k => { const [d, v] = k.split('|'); return allLiveRecords.find(r => r.date === d && r.venue === v); }).filter(Boolean);
-  let favHtml = '';
-  if (favLives.length > 0 || favs.songs.length > 0) {
-    favHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">⭐ お気に入り</h3>` +
-      favLives.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') +
-      favs.songs.slice(0, 5).map(t => `<button class="home-anniv-item" onclick="selectSong('${t.replace(/'/g, "\\'")}')"><span>🎵 ${t}</span></button>`).join('') + `</div>`;
-  }
-  const recents = getRecentLives().map(x => allLiveRecords.find(r => r.date === x.date && r.venue === x.venue)).filter(Boolean);
-  let recentHtml = '';
-  if (recents.length > 0) {
-    recentHtml = `<div class="card-base bg-white mb-3"><h3 class="home-section-title">🕘 最近見た公演</h3>` +
-      recents.slice(0, 5).map(r => `<button class="home-anniv-item" onclick="showLiveDetailByDate('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span>${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></span></button>`).join('') + `</div>`;
-  }
-
-  el.innerHTML = `
-    ${newHtml}
-    <div class="card-base bg-white mb-3">
-      <h3 class="home-section-title">🎉 今日は何の日？</h3>
-      ${annivHtml}
-    </div>
-    ${favHtml}
-    ${recentHtml}
-    <div class="card-base bg-white mb-3">
-      <h3 class="home-section-title">🎫 ${future ? '次のライブ' : 'いちばん新しい公演'}</h3>
-      ${nextHtml}
-    </div>
-    <div class="card-base bg-white mb-3">
-      <h3 class="home-section-title">🔀 探検</h3>
-      <div class="home-link-grid">
-        <button class="home-link" onclick="openRandomLive()">🎲 ランダム公演</button>
-        <button class="home-link" onclick="switchToTab('song')">🎵 楽曲ランキング</button>
-        <button class="home-link" onclick="switchToTab('venue')">📍 場所・会場</button>
-        <button class="home-link" onclick="switchToTab('pattern')">📊 傾向</button>
-        <button class="home-link" onclick="switchToTab('records')">🏆 参戦履歴</button>
-        <button class="home-link" onclick="requestSwitchApp('trends')">📈 Trends</button>
-        <button class="home-link" onclick="requestSwitchApp('songHelper')">🎧 SongHelper</button>
-        <button class="home-link" onclick="requestSwitchApp('history')">💖 あなたの年表</button>
-      </div>
-      <p class="home-hint">💡 ランキングの見出しをダブルタップすると、何か起きるかも…？</p>
-    </div>
-    <div class="card-base bg-white mb-3">
-      <h3 class="home-section-title">📝 更新履歴</h3>
-      <button class="home-anniv-item" onclick="requestOpenAbout()"><span>Love Like DataBase の更新履歴を見る</span></button>
-    </div>`;
-  lucide.createIcons();
-  if (newLivesCache.length > 0) { markLivesSeen(); }
-}
-
 function showLiveDetailByDate(date, venue) {
   const rec = allLiveRecords.find(r => r.date === date && r.venue === venue) || allLiveRecords.find(r => r.date === date);
   if (rec) showLiveDetail(rec);
@@ -2385,36 +2170,43 @@ function setupSheetSwipe() {
   sheet._swipeReady = true;
   // ★修正(2026-12-14): ブラウザのスクロールと競合して指とシートがずれていたため、
   // ポインター操作で掴んだ瞬間からシートが指に1対1でついてくる形にした
-  let startY = null, startX = null, dy = 0, dragging = false, pointerId = null;
+  let startY = null, startX = null, dy = 0, dragging = false, pointerId = null, startTime = 0, lastY = 0, lastTime = 0, velocity = 0;
   sheet.addEventListener('pointerdown', (e) => {
-    if (sheet.scrollTop > 0) return;
     const header = sheet.querySelector('.sheet-header');
-    const inHeader = header && header.contains(e.target);
-    const nearTop = e.clientY - sheet.getBoundingClientRect().top <= 140;
+    const inHeader = (header && header.contains(e.target)) || (e.target.closest && e.target.closest('.sheet-grab'));
+    // ★修正(2026-12-15): ヘッダー（つまみバー）はスクロール位置に関わらず掴めるようにした。
+    // 以前は少しでもスクロールしていると掴めず「感度が悪い」状態だった
+    if (!inHeader && sheet.scrollTop > 0) return;
+    const nearTop = e.clientY - sheet.getBoundingClientRect().top <= 160;
     if (!inHeader && !nearTop) return;
     startY = e.clientY; startX = e.clientX; dy = 0; dragging = false; pointerId = e.pointerId;
+    startTime = performance.now(); lastY = e.clientY; lastTime = startTime; velocity = 0;
   });
   sheet.addEventListener('pointermove', (e) => {
     if (startY === null || e.pointerId !== pointerId) return;
     const moveY = e.clientY - startY;
     const moveX = e.clientX - startX;
     if (!dragging) {
-      if (moveY > 8 && moveY > Math.abs(moveX)) {
+      if (moveY > 4 && moveY > Math.abs(moveX)) {
         dragging = true;
         sheet.style.transition = 'none';
         try { sheet.setPointerCapture(pointerId); } catch (_) {}
-      } else if (Math.abs(moveY) > 8 || Math.abs(moveX) > 8) {
+      } else if (Math.abs(moveY) > 10 || Math.abs(moveX) > 10) {
         startY = null; pointerId = null; return;
       } else return;
     }
     dy = Math.max(0, moveY);
+    const now = performance.now();
+    if (now > lastTime) velocity = (e.clientY - lastY) / (now - lastTime);
+    lastY = e.clientY; lastTime = now;
     sheet.style.transform = `translateY(${dy}px)`;
     e.preventDefault();
   });
   const endDrag = () => {
     if (startY === null) return;
     if (dragging) {
-      if (dy > 90) {
+      // ★修正(2026-12-15): 閉じる判定を60pxに緩め、速く弾いた場合も閉じる
+      if (dy > 60 || (dy > 24 && velocity > 0.45)) {
         sheet.style.transform = '';
         hideDetailView();
       } else {
@@ -2549,10 +2341,6 @@ function switchToTab(tabId) {
 
     if (tabId === 'records') {
         renderRecordsTab();
-    }
-
-    if (tabId === 'home') {
-        renderHome();
     }
 
     if (tabId === 'song') {
@@ -3949,6 +3737,8 @@ function checkTodayEvents(isFullCheck = false) {
 
 function processNextAnniversary() {
     if (anniversaryQueue.length === 0) return;
+    // ★修正(2026-12-15): ローディング画面の表示中は記念日モーダルを出さず、終わってから出す
+    if (!isLoadingFinished) { setTimeout(processNextAnniversary, 400); return; }
     
     if (document.getElementById('modal-overlay').style.display === 'flex') return;
     

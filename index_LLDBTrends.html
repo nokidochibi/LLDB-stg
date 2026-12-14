@@ -910,9 +910,10 @@ async function getGraphSeries(targetUrl) {
     }
 
     async function fetchData() {
-        // 先に楽曲データを裏で取っておく
+        // ★修正(2026-12-15): 楽曲データ(1.4MB)の取得完了を待ってから表示していたため
+        // ランキング表示が遅かった。キャッシュ表示と最新取得を先に行い、楽曲データは並行取得する
         if (songDatabaseForYear.length === 0) {
-            await loadSongDataForYear();
+            loadSongDataForYear();
         }
 
 // 1. キャッシュがあれば即表示
