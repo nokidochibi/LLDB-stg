@@ -461,7 +461,7 @@ function renderAlbumChart() {
     data: {
       labels: albumData.map(item => item.albumName),
       datasets: [{
-        label: '演奏回数',
+        label: '披露回数',
         data: albumData.map(item => item.playCount),
         backgroundColor: 'rgba(255, 105, 180, 0.8)',
         borderColor: 'rgba(255, 105, 180, 1)',
@@ -503,6 +503,8 @@ function renderLiveCountChart() {
   if (chartInstances.liveCount) chartInstances.liveCount.destroy();
 
   const songToSearch = document.getElementById('song-search-input').value.trim();
+  const yearTitleEl = document.getElementById('song-year-chart-title');
+  if (yearTitleEl) yearTitleEl.textContent = songToSearch ? `年別披露回数：${songToSearch}` : '年別披露回数';
   const isMedleyIncluded = document.getElementById('medley-toggle').checked;
 
   const years = [];
@@ -613,7 +615,7 @@ function renderLiveCountChart() {
 function renderTotalLiveCategorySummary(targetSong = null) {
   // 文言更新
   const labelEl = document.getElementById('song-stats-label');
-  if (labelEl) labelEl.textContent = targetSong ? `「${targetSong}」の演奏公演数` : '全ライブ開催回数';
+  if (labelEl) labelEl.textContent = targetSong ? `「${targetSong}」の披露公演数` : '全ライブ開催回数';
 
   let targetRecords = allLiveRecords;
   
@@ -635,16 +637,6 @@ function renderTotalLiveCategorySummary(targetSong = null) {
 
   const totalCount = targetRecords.length;
   document.getElementById('total-held-lives').textContent = totalCount;
-  const banner = document.getElementById('selected-song-banner');
-  if (banner) {
-    if (targetSong) {
-      banner.innerHTML = `<span class="font-bold text-gray-800">🎵 ${targetSong}</span><span class="text-sm text-gray-500 ml-2">${totalCount}公演で演奏</span><button class="songhelper-link" onclick="requestSongHelper('${targetSong.replace(/'/g, "\\'")}')">🎧 SongHelperで歌詞を見る</button>`;
-      banner.style.display = 'block';
-    } else {
-      banner.style.display = 'none';
-    }
-  }
-
   const counts = { pop: 0, rock: 0, aloha: 0, other: 0 };
  targetRecords.forEach(rec => {
     const shortName = (rec.shortTourName || '').toLowerCase();
@@ -2023,12 +2015,6 @@ function goVenueFromDetail() {
 }
 
 // ★B3: 曲詳細モーダルから楽曲タブへ
-function goSongFromDetail(songName) {
-  closeSongDetailModal();
-  hideDetailView();
-  selectSong(songName);
-}
-
 // ★B6: この公演へのリンクをコピー
 function copyLiveLink() {
   if (!currentDisplayingRecord) return;
@@ -2151,10 +2137,6 @@ function openRandomLive() {
   showLiveDetail(pool[Math.floor(Math.random() * pool.length)]);
 }
 
-function requestSongHelper(song) {
-  try { window.parent.postMessage({ type: 'openSongHelper', song }, '*'); } catch (e) {}
-}
-
 function requestSwitchApp(app) {
   try { window.parent.postMessage({ type: 'switchApp', app }, '*'); } catch (e) {}
 }
@@ -2205,8 +2187,8 @@ function setupSheetSwipe() {
   const endDrag = () => {
     if (startY === null) return;
     if (dragging) {
-      // ★修正(2026-12-15): 閉じる判定を60pxに緩め、速く弾いた場合も閉じる
-      if (dy > 60 || (dy > 24 && velocity > 0.45)) {
+      // ★修正(2026-12-15): シートの高さの50%より下げたら閉じ、それ未満は表示し続ける
+      if (dy > sheet.getBoundingClientRect().height * 0.5) {
         sheet.style.transform = '';
         hideDetailView();
       } else {
@@ -4487,7 +4469,8 @@ function openSongDetailModal(songName) {
     }
     
     document.getElementById('song-detail-modal-title').textContent = `『${songName}』`;
-    messageHtml += `<div class="mt-3"><button class="btn-primary px-4 py-2 rounded-full text-sm font-bold" onclick="goSongFromDetail('${songName.replace(/'/g, "\\'")}')">楽曲タブでこの曲を見る</button></div>`;
+    const detailYearTitle = document.getElementById('song-detail-year-title');
+    if (detailYearTitle) detailYearTitle.textContent = `年別披露回数：${songName}`;
     document.getElementById('song-detail-modal-message').innerHTML = messageHtml;
     
     liftModal(document.getElementById('song-detail-modal')); document.getElementById('song-detail-modal').style.display = 'flex';

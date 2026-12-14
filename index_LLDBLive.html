@@ -706,10 +706,8 @@ details > summary { min-height: 44px; line-height: 1.3; }
   <div id="tab-song" class="tab-content" style="display:none">
  <p id="song-asof-note" class="text-right text-[11px] text-gray-400 mb-2"></p>
 
-    <div id="selected-song-banner" class="card-base bg-white p-3 mb-4 border border-gray-100" style="display:none;"></div>
-
     <div class="mb-5">
-      <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> 年別演奏回数</h3>
+      <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> <span id="song-year-chart-title">年別披露回数</span></h3>
       <div class="card-base bg-white p-2">
         <canvas id="live-count-chart" style="height:220px; max-height:220px"></canvas>
       </div>
@@ -752,11 +750,11 @@ details > summary { min-height: 44px; line-height: 1.3; }
       </h3>
       <div class="flex gap-1 items-center shrink-0">
         <div onclick="updateSongSort('count')" class="flex items-center gap-0.5 bg-white px-2 py-1.5 rounded-lg shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-all">
-            <span class="text-[11px] font-bold text-gray-600">演奏回数</span>
+            <span class="text-[11px] font-bold text-gray-600">披露回数</span>
             <i id="sort-icon-count" data-lucide="chevron-down" class="w-3 h-3 text-aiko-red"></i>
         </div>
         <div onclick="updateSongSort('year')" class="flex items-center gap-0.5 bg-white px-2 py-1.5 rounded-lg shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-all">
-            <span class="text-[11px] font-bold text-gray-600">(最終演奏年)</span>
+            <span class="text-[11px] font-bold text-gray-600">(最終披露年)</span>
             <i id="sort-icon-year" data-lucide="chevrons-up-down" class="w-3 h-3 text-gray-300"></i>
         </div>
       </div>
@@ -892,7 +890,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
     <h3 class="trends-group-header">アルバムの傾向</h3>
     <div class="mb-5">
-      <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="disc" class="w-4 h-4 text-aiko-red"></i> アルバム別演奏回数</h3>
+      <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="disc" class="w-4 h-4 text-aiko-red"></i> アルバム別披露回数</h3>
       <div class="card-base bg-white p-2">
         <canvas id="album-chart" style="height:300px; max-height:300px"></canvas>
       </div>
@@ -1013,7 +1011,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
     </div>
     
     <div class="mb-5">
-      <h4 class="font-bold mb-3 text-gray-700 text-sm flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> 年別演奏回数</h4>
+      <h4 class="font-bold mb-3 text-gray-700 text-sm flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> <span id="song-detail-year-title">年別披露回数</span></h4>
       <div class="bg-gray-50/50 rounded-xl p-2 border border-gray-100">
         <canvas id="song-detail-live-count-chart" style="height:160px; max-height:160px"></canvas>
       </div>
@@ -1022,7 +1020,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
     <div class="bg-gray-50/50 rounded-xl border border-gray-100 p-4 mb-2 flex items-center justify-between">
       <div class="flex-1">
         <h4 class="font-bold mb-1 text-gray-700 text-[13px] flex items-center gap-1.5">
-          <i data-lucide="ticket" class="w-4 h-4 text-aiko-red"></i> この曲の演奏公演数 : <span id="song-detail-total-lives" class="text-xl text-aiko-red ml-1">0</span>
+          <i data-lucide="ticket" class="w-4 h-4 text-aiko-red"></i> この曲の披露公演数 : <span id="song-detail-total-lives" class="text-xl text-aiko-red ml-1">0</span>
         </h4>
         <div id="song-detail-category-counts" class="mt-2"></div>
       </div>
@@ -1061,7 +1059,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261215r2"></script>
+<script src="index_LLDBLive.js?v=20261215r3"></script>
 
 
 <script>
