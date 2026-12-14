@@ -561,7 +561,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
     #sheet-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 900; display: none; }
     body.sheet-open #sheet-backdrop { display: block; }
     #live-detail.detail-sheet { position: fixed; left: 0; right: 0; bottom: 0; top: 5%; height: 95dvh; margin: 0 auto; max-width: 760px; background: var(--surface); border-radius: 20px 20px 0 0; border-top: 1px solid var(--border-strong); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; z-index: 901; box-shadow: 0 -8px 32px rgba(15,23,42,0.28); padding: 0 12px calc(24px + env(safe-area-inset-bottom)); animation: sheetUp 0.25s ease; }
-    .sheet-grab { width: 44px; height: 5px; border-radius: 99px; background: var(--border-strong); margin: 10px auto 4px; }
+    .sheet-grab { width: 44px; height: 5px; border-radius: 99px; background: var(--border-strong); background-clip: content-box; margin: 2px auto 0; padding: 12px 48px; touch-action: none; cursor: grab; }
     @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
     .sheet-header { position: sticky; top: 0; z-index: 5; touch-action: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
     .sheet-header-row { display: flex; align-items: center; gap: 8px; }
@@ -1061,7 +1061,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261215r1"></script>
+<script src="index_LLDBLive.js?v=20261215r2"></script>
 
 
 <script>
