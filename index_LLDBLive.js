@@ -7,6 +7,24 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzy7CNn83anQMEsvNxyK3zH
 const CACHE_KEY = 'lldb_data_v4_1_update_history_v6';
 const AIKO_BIRTH = new Date(1975, 10, 22); // 1975/11/22
 
+// ★修正(2026-12-14): 詳細シートはbody直下へ移動するため、モーダルもbody直下へ上げてシートより前面に出す
+
+// ★修正(2026-12-14): ジャケット小画像は一時的な読込失敗で1回再試行してから隠す
+window.jacketRetryThumb = function (img) {
+  if (!img.dataset.retried) {
+    img.dataset.retried = '1';
+    const src = img.src;
+    setTimeout(() => { img.src = src + (src.includes('?') ? '&' : '?') + 'retry=1'; }, 1200);
+  } else {
+    img.style.visibility = 'hidden';
+  }
+};
+
+function liftModal(el) {
+  if (el && el.parentNode !== document.body) document.body.appendChild(el);
+}
+
+
 // 配色定義 (A1: 全ファイル共通パレット。CSS側の :root トークンと同値)
 const THEME_COLORS = {
   BRAND: '#E63946',
@@ -1615,17 +1633,21 @@ function renderCompareList(q) {
     .filter(r => !(r.date === rec.date && r.venue === rec.venue))
     .filter(r => !qq || r.date.includes(qq) || r.tourName.includes(qq) || r.venue.includes(qq))
     .slice(0, 20);
-  el.innerHTML = list.map(r => `<button class="compare-item" onclick="runCompare('${r.date}', '${r.venue.replace(/'/g, "\\'")}')">${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></button>`).join('') || '<p class="text-sm text-gray-500">見つからなかったよ</p>';
+  el.innerHTML = list.map(r => `<button class="compare-item" onclick="runCompare('${r.date}', '${r.venue.replace(/'/g, "\\'")}', this)">${r.date} ${r.tourName}<br><small>${venueEraName(r.venue, r.date)}</small></button>`).join('') || '<p class="text-sm text-gray-500">見つからなかったよ</p>';
 }
-function runCompare(date, venue) {
+function runCompare(date, venue, btn) {
   const a = currentDisplayingRecord;
   const b = allLiveRecords.find(r => r.date === date && r.venue === venue);
   if (!a || !b) return;
+  // ★修正(2026-12-14): 選んだ公演に印を付け、結果へスクロールして反応を見えるようにする
+  document.querySelectorAll('.compare-item.selected').forEach(el => el.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
   const setA = liveSongSet(a), setB = liveSongSet(b);
   const common = [...setA].filter(x => setB.has(x));
   const onlyA = [...setA].filter(x => !setB.has(x));
   const onlyB = [...setB].filter(x => !setA.has(x));
-  document.getElementById('compare-result').innerHTML = `
+  const resultEl = document.getElementById('compare-result');
+  resultEl.innerHTML = `
     <div class="compare-result-box">
       <p class="font-bold">共通 ${common.length}曲</p>
       <p class="text-sm">${common.join(' / ') || 'なし'}</p>
@@ -1634,6 +1656,7 @@ function runCompare(date, venue) {
       <p class="font-bold mt-2">${b.date} だけ ${onlyB.length}曲</p>
       <p class="text-sm">${onlyB.join(' / ') || 'なし'}</p>
     </div>`;
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function shareRecordsImage() {
   const attended = allLiveRecords.filter(r => userUserData.attendedLives && userUserData.attendedLives[r.date]);
@@ -1879,10 +1902,10 @@ function showLiveDetail(rec) {
       const spacerStyle = 'width:24px; height:24px; display:block;';
 
       // シングル画像 (青位置)
-      const sImg = songInfo.imgS ? `<img src="${songInfo.imgS}" style="${imgStyle}" loading="lazy" alt="S">` : `<span style="${spacerStyle}"></span>`;
+      const sImg = songInfo.imgS ? `<img src="${songInfo.imgS}" style="${imgStyle}" loading="lazy" alt="S" referrerpolicy="no-referrer" onerror="jacketRetryThumb(this)">` : `<span style="${spacerStyle}"></span>`;
       
       // アルバム画像 (赤位置)
-      const aImg = songInfo.imgA ? `<img src="${songInfo.imgA}" style="${imgStyle}" loading="lazy" alt="A">` : `<span style="${spacerStyle}"></span>`;
+      const aImg = songInfo.imgA ? `<img src="${songInfo.imgA}" style="${imgStyle}" loading="lazy" alt="A" referrerpolicy="no-referrer" onerror="jacketRetryThumb(this)">` : `<span style="${spacerStyle}"></span>`;
 
       // 横並びコンテナ (余計なマージンを削除)
       jacketsHtml = `<div style="display:flex; gap:4px; margin-right:8px; flex-shrink:0;">${sImg}${aImg}</div>`;
@@ -1955,14 +1978,8 @@ function showLiveDetail(rec) {
              <span style="color: #334155;">After Live</span>
            </h3>
 
-           <div class="relative w-full flex justify-center" style="min-height: 200px;">
-             <blockquote class="twitter-tweet" data-lang="ja" data-theme="light" data-align="center">
-               <a href="${embedUrl}"></a>
-             </blockquote>
-             <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" 
-                class="absolute inset-0 z-20 w-full h-full cursor-pointer" 
-                style="background: transparent;">
-             </a>
+           <div id="afterlive-tweet" class="relative w-full flex justify-center" style="min-height: 200px;">
+             <p class="text-sm text-gray-400 self-center">ツイートを読み込み中…</p>
            </div>
         </div>`;
   }
@@ -2026,7 +2043,7 @@ function showLiveDetail(rec) {
     
     ${setlistSection}
     ${tweetHtml}
-    <p class="text-center text-gray-400 mt-8 text-xs phrase-break">※注:今まさにあなたが見ているセトリ 間違いじゃないとは言い切れない🌸</p>`;
+    <p class="text-center text-gray-400 mt-8 text-xs phrase-break">※注:今まさにあなたが見ているセトリ <span style="white-space:nowrap">間違いじゃないとは言い切れない🌸</span></p>`;
 
   document.getElementById('detail-header-area').onclick = hideDetailView;
   lucide.createIcons(); 
@@ -2047,21 +2064,49 @@ function showLiveDetail(rec) {
       }
   }
 
-  // ★追加: Twitter埋め込みウィジェットのロード処理
+  // ★修正(2026-12-14): 埋め込みが生成されず空白になる問題への対応。
+  // createTweetで明示的に生成し、失敗・時間切れの場合はXへのリンクカードを表示する
   if (rec.afterLiveTweet) {
+      const tweetId = (rec.afterLiveTweet.match(/status\/(\d+)/) || [])[1];
+      const container = document.getElementById('afterlive-tweet');
+      const showTweetFallback = () => {
+          if (!container || container.querySelector('iframe')) return;
+          container.innerHTML = `<a href="${rec.afterLiveTweet}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 border border-gray-200 rounded-2xl px-5 py-4 bg-white shadow-sm" style="text-decoration:none;">
+              <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor" style="color:#334155; flex-shrink:0;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+              <span class="text-left"><span class="block font-bold text-gray-800 text-sm">aikoの終演後ポスト</span><span class="block text-xs text-gray-500 mt-0.5">タップしてXで見る</span></span>
+            </a>`;
+      };
+      const renderTweet = () => {
+          if (!container || !tweetId || !window.twttr || !window.twttr.widgets) { showTweetFallback(); return; }
+          container.innerHTML = '';
+          window.twttr.widgets.createTweet(tweetId, container, { lang: 'ja', theme: 'light', align: 'center' })
+            .then(el => {
+                if (!el) { showTweetFallback(); return; }
+                const overlay = document.createElement('a');
+                overlay.href = rec.afterLiveTweet;
+                overlay.target = '_blank';
+                overlay.rel = 'noopener noreferrer';
+                overlay.className = 'absolute inset-0 z-20 w-full h-full cursor-pointer';
+                overlay.style.background = 'transparent';
+                container.appendChild(overlay);
+            })
+            .catch(showTweetFallback);
+      };
       if (window.twttr && window.twttr.widgets) {
-          // すでにロード済みの場合は再スキャン
-          window.twttr.widgets.load(document.getElementById('live-detail'));
+          renderTweet();
       } else {
-          // まだスクリプトがない場合はロード
-          if (!document.getElementById('twitter-wjs')) {
-              const script = document.createElement('script');
+          let script = document.getElementById('twitter-wjs');
+          if (!script) {
+              script = document.createElement('script');
               script.id = 'twitter-wjs';
               script.src = "https://platform.twitter.com/widgets.js";
               script.charset = "utf-8";
               script.async = true;
               document.body.appendChild(script);
           }
+          script.addEventListener('load', renderTweet);
+          script.addEventListener('error', showTweetFallback);
+          setTimeout(showTweetFallback, 8000);
       }
   }
 
@@ -2338,21 +2383,50 @@ function setupSheetSwipe() {
   const sheet = document.getElementById('live-detail');
   if (!sheet || sheet._swipeReady) return;
   sheet._swipeReady = true;
-  let startY = null, dy = 0;
-  sheet.addEventListener('touchstart', (e) => {
-    if (sheet.scrollTop <= 0) { startY = e.touches[0].clientY; dy = 0; }
-  }, { passive: true });
-  sheet.addEventListener('touchmove', (e) => {
-    if (startY === null) return;
-    dy = e.touches[0].clientY - startY;
-    if (dy > 0) sheet.style.transform = `translateY(${dy}px)`;
-  }, { passive: true });
-  sheet.addEventListener('touchend', () => {
-    if (startY === null) return;
-    if (dy > 90) { hideDetailView(); }
-    else { sheet.style.transform = ''; }
-    startY = null; dy = 0;
+  // ★修正(2026-12-14): ブラウザのスクロールと競合して指とシートがずれていたため、
+  // ポインター操作で掴んだ瞬間からシートが指に1対1でついてくる形にした
+  let startY = null, startX = null, dy = 0, dragging = false, pointerId = null;
+  sheet.addEventListener('pointerdown', (e) => {
+    if (sheet.scrollTop > 0) return;
+    const header = sheet.querySelector('.sheet-header');
+    const inHeader = header && header.contains(e.target);
+    const nearTop = e.clientY - sheet.getBoundingClientRect().top <= 140;
+    if (!inHeader && !nearTop) return;
+    startY = e.clientY; startX = e.clientX; dy = 0; dragging = false; pointerId = e.pointerId;
   });
+  sheet.addEventListener('pointermove', (e) => {
+    if (startY === null || e.pointerId !== pointerId) return;
+    const moveY = e.clientY - startY;
+    const moveX = e.clientX - startX;
+    if (!dragging) {
+      if (moveY > 8 && moveY > Math.abs(moveX)) {
+        dragging = true;
+        sheet.style.transition = 'none';
+        try { sheet.setPointerCapture(pointerId); } catch (_) {}
+      } else if (Math.abs(moveY) > 8 || Math.abs(moveX) > 8) {
+        startY = null; pointerId = null; return;
+      } else return;
+    }
+    dy = Math.max(0, moveY);
+    sheet.style.transform = `translateY(${dy}px)`;
+    e.preventDefault();
+  });
+  const endDrag = () => {
+    if (startY === null) return;
+    if (dragging) {
+      if (dy > 90) {
+        sheet.style.transform = '';
+        hideDetailView();
+      } else {
+        sheet.style.transition = 'transform 0.2s ease';
+        sheet.style.transform = '';
+        setTimeout(() => { sheet.style.transition = ''; }, 220);
+      }
+    }
+    startY = null; startX = null; dy = 0; dragging = false; pointerId = null;
+  };
+  sheet.addEventListener('pointerup', endDrag);
+  sheet.addEventListener('pointercancel', endDrag);
 }
 
 function copySetlist() {
@@ -3966,13 +4040,13 @@ function showAnniversaryModal(events) {
             
             let imagesHtml = '';
             if (validImages.length === 0) {
-                imagesHtml = `<img src="https://placehold.jp/150x150.png?text=No%20Image" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square">`;
+                imagesHtml = `<img src="https://placehold.jp/150x150.png?text=No%20Image" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" referrerpolicy="no-referrer">`;
             } else if (validImages.length === 1) {
-                imagesHtml = `<img src="${validImages[0]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" onerror="this.src='https://placehold.jp/150x150.png?text=No%20Image'">`;
+                imagesHtml = `<img src="${validImages[0]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" referrerpolicy="no-referrer" onerror="this.src='https://placehold.jp/150x150.png?text=No%20Image'">`;
             } else {
                 imagesHtml = `
-                        <img src="${validImages[0]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" onerror="this.src='https://placehold.jp/150x150.png?text=No%20Image'">
-                        <img src="${validImages[1]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" onerror="this.style.display='none'">`;
+                        <img src="${validImages[0]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" referrerpolicy="no-referrer" onerror="this.src='https://placehold.jp/150x150.png?text=No%20Image'">
+                        <img src="${validImages[1]}" class="w-[45%] rounded-lg shadow-sm border border-gray-100 object-cover aspect-square" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
             }
 
             html += `
@@ -4013,7 +4087,7 @@ function showAnniversaryModal(events) {
     });
 
     contentDiv.innerHTML = html;
-    document.getElementById('modal-overlay').style.display = 'flex';
+    liftModal(document.getElementById('modal-overlay')); document.getElementById('modal-overlay').style.display = 'flex';
     if(typeof lucide !== 'undefined') lucide.createIcons();
 }
 
@@ -4364,7 +4438,7 @@ function showOmikujiResult(rec) {
       </div>
       <p class="text-center text-gray-400 text-xs mt-2">👆 タップで詳細へ</p>
     `;
-    document.getElementById('modal-overlay').style.display = 'flex';
+    liftModal(document.getElementById('modal-overlay')); document.getElementById('modal-overlay').style.display = 'flex';
 }
 
 function checkOrientation() {
@@ -4426,7 +4500,7 @@ window.addEventListener('message', (event) => {
       showAnniversaryModal(events);
     } else {
       document.getElementById('modal-body').innerHTML = '<h2 class="font-bold text-center text-xl mb-4 text-aiko-pink">🎉 今日は何の日？</h2><p class="text-center text-sm text-gray-600">今日は記念日がなかったよ。<br>また明日、覗いてみてね。</p>';
-      document.getElementById('modal-overlay').style.display = 'flex';
+      liftModal(document.getElementById('modal-overlay')); document.getElementById('modal-overlay').style.display = 'flex';
     }
   }
 
@@ -4481,7 +4555,7 @@ function openMyLLDBInfo() {
         </div>
     `;
     document.getElementById('modal-body').innerHTML = html;
-    document.getElementById('modal-overlay').style.display = 'flex';
+    liftModal(document.getElementById('modal-overlay')); document.getElementById('modal-overlay').style.display = 'flex';
 }
 
 function toggleAttendance(isChecked) {
@@ -4524,7 +4598,7 @@ function openMemoModal() {
     
     document.getElementById('memo-textarea').value = data.memo || '';
     
-    document.getElementById('memo-modal').style.display = 'flex';
+    liftModal(document.getElementById('memo-modal')); document.getElementById('memo-modal').style.display = 'flex';
 
     // ★追加: 戻るボタンを非表示
     const backBtn = document.getElementById('back-button-fixed');
@@ -4626,7 +4700,7 @@ function openSongDetailModal(songName) {
     messageHtml += `<div class="mt-3"><button class="btn-primary px-4 py-2 rounded-full text-sm font-bold" onclick="goSongFromDetail('${songName.replace(/'/g, "\\'")}')">楽曲タブでこの曲を見る</button></div>`;
     document.getElementById('song-detail-modal-message').innerHTML = messageHtml;
     
-    document.getElementById('song-detail-modal').style.display = 'flex';
+    liftModal(document.getElementById('song-detail-modal')); document.getElementById('song-detail-modal').style.display = 'flex';
 
     // ★追加: 戻るボタンを非表示
     const backBtn = document.getElementById('back-button-fixed');
@@ -4884,7 +4958,7 @@ function showModal(songName, type) {
     `;
 
     document.getElementById('modal-body').innerHTML = html;
-    document.getElementById('modal-overlay').style.display = 'flex';
+    liftModal(document.getElementById('modal-overlay')); document.getElementById('modal-overlay').style.display = 'flex';
 }
 
 // -----------------------------------------------------------

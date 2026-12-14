@@ -464,6 +464,23 @@
 </style>
 </head>
 <body>
+<script>
+// ★修正(2026-12-14): ジャケット画像は一斉読込時にホスト側の制限で一時的に失敗することがあるため、
+// 少し待って1回再試行し、それでもだめなら代替画像→No Imageの順に切り替える
+window.jacketRetry = function (img) {
+  if (!img.dataset.retried) {
+    img.dataset.retried = '1';
+    const src = img.src;
+    setTimeout(() => { img.src = src + (src.includes('?') ? '&' : '?') + 'retry=1'; }, 1500);
+  } else if (img.dataset.alt && img.src !== img.dataset.alt) {
+    img.src = img.dataset.alt;
+  } else {
+    img.onerror = null;
+    img.src = 'https://placehold.co/100x100/e2e8f0/94a3b8?text=No+Image';
+  }
+};
+</script>
+
 
     <main class="w-full max-w-lg mx-auto">
         
@@ -994,7 +1011,7 @@
                     matchImagesHtml = `
                         <div class="w-[45%] mx-auto">
                             <div class="cd-jacket-container relative group w-full">
-                                <img src="${validMatchImages[0]}" class="cd-jacket" onerror="this.src='https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image'">
+                                <img src="${validMatchImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                             </div>
                         </div>`;
                 } else {
@@ -1002,12 +1019,12 @@
                         <div class="flex gap-4 w-full">
                             <div class="flex-1">
                                 <div class="cd-jacket-container relative group w-full">
-                                    <img src="${validMatchImages[0]}" class="cd-jacket" onerror="this.src='https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image'">
+                                    <img src="${validMatchImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                                 </div>
                             </div>
                             <div class="flex-1">
                                 <div class="cd-jacket-container relative group w-full">
-                                    <img src="${validMatchImages[1]}" class="cd-jacket" onerror="this.style.display='none'">
+                                    <img src="${validMatchImages[1]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="this.style.display='none'">
                                 </div>
                             </div>
                         </div>`;
@@ -1146,7 +1163,7 @@
                             const item = cdItems[0];
                             const imgUrl = item.img2 || item.img1 || 'https://placehold.co/100x100/e2e8f0/94a3b8?text=No+Image';
                             const borderClass = getBorderClass(item.type);
-                            contentHtml = `<img src="${imgUrl}" loading="lazy" class="jacket-img-base ${borderClass}">`;
+                            contentHtml = `<img src="${imgUrl}" data-alt="${item.img1 || ''}" loading="lazy" referrerpolicy="no-referrer" class="jacket-img-base ${borderClass}" onerror="jacketRetry(this)">`;
                         } else {
                             const first = cdItems[0];
                             const last = cdItems[cdItems.length - 1];
@@ -1156,8 +1173,8 @@
                             const border2 = getBorderClass(last.type);
                             
                             contentHtml = `
-                                <img src="${img1}" class="jacket-img-base stacked-1 ${border1}">
-                                <img src="${img2}" class="jacket-img-base stacked-2 ${border2}">
+                                <img src="${img1}" loading="lazy" data-alt="${first.img1 || ''}" referrerpolicy="no-referrer" class="jacket-img-base stacked-1 ${border1}" onerror="jacketRetry(this)">
+                                <img src="${img2}" loading="lazy" data-alt="${last.img1 || ''}" referrerpolicy="no-referrer" class="jacket-img-base stacked-2 ${border2}" onerror="jacketRetry(this)">
                             `;
                         }
 
@@ -1258,7 +1275,7 @@
                         imagesHtml = `
                             <div class="w-[45%] mx-auto">
                                 <div class="cd-jacket-container relative group w-full">
-                                    <img src="${validImages[0]}" class="cd-jacket" onerror="this.src='https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image'">
+                                    <img src="${validImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                                 </div>
                             </div>`;
                     } else {
@@ -1266,12 +1283,12 @@
                             <div class="flex gap-3 w-full">
                                 <div class="flex-1">
                                     <div class="cd-jacket-container relative group w-full">
-                                        <img src="${validImages[0]}" class="cd-jacket" onerror="this.src='https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image'">
+                                        <img src="${validImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                                     </div>
                                 </div>
                                 <div class="flex-1">
                                     <div class="cd-jacket-container relative group w-full">
-                                        <img src="${validImages[1]}" class="cd-jacket" onerror="this.style.display='none'">
+                                        <img src="${validImages[1]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="this.style.display='none'">
                                     </div>
                                 </div>
                             </div>`;
