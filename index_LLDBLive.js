@@ -79,6 +79,10 @@ let allLiveRecords = [],
 let chartInstances = {};
 
 let selectedVenueInfo = null;
+// ★修正(2026-12-15): フリーワード廃止に伴い、会場/ツアー名ジャンプ用の内部絞り込みを保持する
+let textFilterValue = '';
+let selectedTourCats = new Set();
+let regionFilterValue = '';
 let currentDisplayingRecord = null;
 let lastScrollPosition = 0;
 let isLoadingFinished = false;
@@ -346,10 +350,10 @@ try {
 populateFilters(allLiveRecords);
 
   
-  const searchInput = document.getElementById('search-input');
-  if (searchInput && !searchInput.hasAttribute('data-listener-attached')) {
+  const songFilterEl = document.getElementById('song-filter-input');
+  if (songFilterEl && !songFilterEl.hasAttribute('data-listener-attached')) {
     setupEventListeners();
-    searchInput.setAttribute('data-listener-attached', 'true');
+    songFilterEl.setAttribute('data-listener-attached', 'true');
   }
 
   applyFilters();
@@ -1133,7 +1137,6 @@ function analyzePatterns(records) {
 
 function populateFilters(records, skipApply = false) {
   const yearSelect = document.getElementById('year-select');
-  const regionSelect = document.getElementById('region-select');
   const years = new Set(), regions = new Set();
   records.forEach(rec => {
     if (rec.year) years.add(rec.year);
@@ -1159,16 +1162,41 @@ function populateFilters(records, skipApply = false) {
     "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県", "オンライン"
   ];
 
-  createOptions(regionSelect, regionSelect.value, Array.from(regions).sort((a, b) => {
+  const sortedRegions = Array.from(regions).sort((a, b) => {
       let ia = prefectureOrder.indexOf(a);
       let ib = prefectureOrder.indexOf(b);
       if (ia === -1) ia = 999;
       if (ib === -1) ib = 999;
       return ia - ib;
-  }), '都道府県');
+  });
+  buildRegionPanel(sortedRegions);
   if (!skipApply) applyFilters();
 }
 
+
+// ★修正(2026-12-15): 都道府県は3列パネルで選ぶ
+function buildRegionPanel(sortedRegions) {
+  const panel = document.getElementById('region-panel');
+  if (!panel) return;
+  const chip = (value, label) => `<button class="region-chip${regionFilterValue === value ? ' active' : ''}" data-region="${value}">${label}</button>`;
+  panel.innerHTML = `<div class="region-grid">${chip('', 'すべて')}${sortedRegions.map(r => chip(r, r)).join('')}</div>`;
+  panel.querySelectorAll('[data-region]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setRegionFilter(btn.dataset.region);
+      panel.style.display = 'none';
+      applyFilters();
+    });
+  });
+}
+function setRegionFilter(value) {
+  regionFilterValue = value || '';
+  const label = document.getElementById('region-btn-label');
+  if (label) label.textContent = regionFilterValue || 'すべての都道府県';
+  document.querySelectorAll('#region-panel [data-region]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.region === regionFilterValue);
+  });
+  if (regionFilterValue) safeTrackEvent('select_content', { content_type: 'filter_region', item_id: regionFilterValue });
+}
 
 // ★C3: 会場名の時代別表示（当時の名前を主、現名称を小さく添える）
 const VENUE_ERAS = {
@@ -1254,21 +1282,12 @@ function venueSearchText(venue) {
 
 // ★C1: 年月ジャンプバー
 function buildJumpBar(records) {
-  const bar = document.getElementById('jump-bar');
-  if (!bar) return;
-  const years = [...new Set(records.map(r => r.date.slice(0, 4)))];
-  years.sort((a, b) => liveSortAsc ? a.localeCompare(b) : b.localeCompare(a));
-  bar.innerHTML = years.map(y => `<button class="jump-chip" data-jump-year="${y}">${y}年</button>`).join('');
-  bar.querySelectorAll('[data-jump-year]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const y = btn.dataset.jumpYear;
-      bar.querySelectorAll('.jump-chip').forEach(c => c.classList.toggle('active', c === btn));
-      buildMonthChips(records, y);
-      scrollToCard(y, null);
-    });
-  });
+  // ★修正(2026-12-15): 年ボタンは廃止し、年プルダウンで選んだ年の月チップだけ出す
   const monthBar = document.getElementById('jump-month-bar');
-  if (monthBar) monthBar.innerHTML = '';
+  if (!monthBar) return;
+  const year = document.getElementById('year-select')?.value;
+  if (year) buildMonthChips(records, year);
+  else monthBar.innerHTML = '';
 }
 function buildMonthChips(records, year) {
   const monthBar = document.getElementById('jump-month-bar');
@@ -1317,15 +1336,14 @@ function applyFilters() {
   const isAttendedOnly = document.getElementById('attended-filter-toggle').checked; // ←この1行を復活させます
 
   const filters = {
-    search: document.getElementById('search-input').value.toLowerCase(),
-    tour: document.getElementById('tour-select').value,
+    search: textFilterValue.toLowerCase(),
     year: document.getElementById('year-select').value,
-    region: document.getElementById('region-select').value,
+    region: regionFilterValue,
     song: songFilterValue.toLowerCase(),
   };
   const songHit = (clean) => songExact ? clean === filters.song : clean.includes(filters.song);
 
-  const searchInputVal = document.getElementById('search-input').value.trim();
+  const searchInputVal = textFilterValue.trim();
   const searchLower = searchInputVal.toLowerCase();
   
   const isExactTourMatch = searchInputVal && allLiveRecords.some(r => 
@@ -1342,10 +1360,10 @@ function applyFilters() {
 
     const shortName = (rec.shortTourName || '').toLowerCase();
     let tourMatch = true;
-    if (filters.tour === 'pop') tourMatch = shortName.includes('llp');
-    else if (filters.tour === 'rock') tourMatch = shortName.includes('llr');
-    else if (filters.tour === 'aloha') tourMatch = shortName.includes('lla');
-    else if (filters.tour === 'other') tourMatch = !/ll(p|r|a)/.test(shortName);
+    if (selectedTourCats.size > 0) {
+      const cat = shortName.includes('llp') ? 'pop' : shortName.includes('llr') ? 'rock' : shortName.includes('lla') ? 'aloha' : 'other';
+      tourMatch = selectedTourCats.has(cat);
+    }
 
     let songMatch = true;
     if (filters.song) {
@@ -1603,6 +1621,8 @@ function showLiveDetail(rec) {
   const detailContainer = document.getElementById('live-detail');
   if (detailContainer.parentNode !== document.body) document.body.appendChild(detailContainer);
   detailContainer.classList.add('detail-sheet');
+  if (sheetHideTimer) { clearTimeout(sheetHideTimer); sheetHideTimer = null; }
+  detailContainer.style.transition = '';
   detailContainer.style.display = 'block';
   detailContainer.scrollTop = 0;
   detailContainer.style.transform = '';
@@ -1975,6 +1995,7 @@ function showLiveDetail(rec) {
   setTimeout(() => renderHeatmap(rec.setlist), 0);
 }
 
+let sheetHideTimer = null;
 function hideDetailView() {
   // ★追加: 画面を閉じる時にアニメーション停止
   if (loadingEmojiInterval) {
@@ -1985,8 +2006,16 @@ function hideDetailView() {
   document.body.classList.remove('detail-view');
   document.body.classList.remove('sheet-open');
   const detailEl = document.getElementById('live-detail');
-  detailEl.style.display = 'none';
-  detailEl.style.transform = '';
+  // ★修正(2026-12-15): 閉じる時も下へ下がるアニメーションを付ける
+  detailEl.style.transition = 'transform 260ms cubic-bezier(.32,.72,.35,1)';
+  detailEl.style.transform = 'translateY(100%)';
+  if (sheetHideTimer) clearTimeout(sheetHideTimer);
+  sheetHideTimer = setTimeout(() => {
+    detailEl.style.display = 'none';
+    detailEl.style.transform = '';
+    detailEl.style.transition = '';
+    sheetHideTimer = null;
+  }, 270);
   const backBtnEl = document.getElementById('back-button-fixed');
   if (backBtnEl) backBtnEl.style.display = 'none';
 
@@ -2251,17 +2280,27 @@ function copySetlist() {
 // -----------------------------------------------------------
 
 function searchVenue(venue) {
-  ['tour-select', 'year-select', 'region-select', 'song-filter-input'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('search-input').value = venue;
+  resetFilterStates();
+  document.getElementById('song-filter-input').value = '';
+  textFilterValue = venue;
   switchToTab('search');
   applyFilters();
 }
 
 function searchRegion(region) {
-  ['search-input', 'tour-select', 'year-select', 'song-filter-input'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('region-select').value = region;
+  resetFilterStates();
+  document.getElementById('song-filter-input').value = '';
+  setRegionFilter(region);
   switchToTab('search');
   applyFilters();
+}
+
+function resetFilterStates() {
+  textFilterValue = '';
+  selectedTourCats.clear();
+  document.querySelectorAll('[data-tour-cat]').forEach(b => b.classList.remove('active'));
+  setRegionFilter('');
+  document.getElementById('year-select').value = '';
 }
 
 function selectSong(songName) {
@@ -2350,6 +2389,7 @@ function switchToTab(tabId) {
 renderVenueRanking();
 renderVenueLiveCountChart();
 renderVenueCategorySummary();
+renderVenueFacts();
 if(chartInstances.venueLiveCount) chartInstances.venueLiveCount.resize();
 }
 }
@@ -3218,15 +3258,38 @@ function clearAllFiltersFromEmpty() {
 }
 
 function setupEventListeners() {
-  ['search-input', 'tour-select', 'year-select', 'region-select', 'song-filter-input'].forEach(id => {
-    document.getElementById(id).addEventListener(id.includes('select') ? 'change' : 'input', applyFilters);
+  document.getElementById('year-select').addEventListener('change', applyFilters);
+  document.getElementById('song-filter-input').addEventListener('input', applyFilters);
+
+  // ★修正(2026-12-15): ライブ種別は複数選択ボタン
+  document.querySelectorAll('[data-tour-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.tourCat;
+      if (selectedTourCats.has(cat)) selectedTourCats.delete(cat); else selectedTourCats.add(cat);
+      btn.classList.toggle('active', selectedTourCats.has(cat));
+      if (selectedTourCats.has(cat)) safeTrackEvent('select_content', { content_type: 'filter_tour', item_id: cat });
+      applyFilters();
+    });
   });
 
+  // ★修正(2026-12-15): 都道府県パネルの開閉
+  const regionBtn = document.getElementById('region-btn');
+  const regionPanel = document.getElementById('region-panel');
+  if (regionBtn && regionPanel) {
+    regionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      regionPanel.style.display = regionPanel.style.display === 'none' ? 'block' : 'none';
+    });
+    document.addEventListener('click', (e) => {
+      if (!regionPanel.contains(e.target) && e.target !== regionBtn) regionPanel.style.display = 'none';
+    });
+  }
+
   document.getElementById('clear-all-btn').addEventListener('click', () => {
-    ['search-input', 'tour-select', 'year-select', 'region-select'].forEach(id => document.getElementById(id).value = '');
+    resetFilterStates();
     const songInput = document.getElementById('song-filter-input');
     songInput.value = '';
-    songInput.placeholder = '曲名で絞り込み（入力／タブ選択）';
+    songInput.placeholder = '曲名で絞り込み';
     updateSongFilterClearBtn();
     document.getElementById('attended-filter-toggle').checked = false;
     applyFilters();
@@ -3300,6 +3363,7 @@ document.getElementById('venue-show-setlist-btn').style.display = 'none';
 renderVenueRanking();
 renderVenueLiveCountChart();
 renderVenueCategorySummary();
+renderVenueFacts();
 });
 
   document.getElementById('venue-show-setlist-btn').addEventListener('click', () => {
@@ -3372,7 +3436,7 @@ renderVenueCategorySummary();
       });
   }
 
-  ['tour-select', 'year-select', 'region-select'].forEach(id => {
+  ['year-select'].forEach(id => {
       const el = document.getElementById(id);
       if(el) {
           el.addEventListener('change', (e) => {
@@ -3625,10 +3689,8 @@ function renderHistoryTab() {
 }
 
 window.findAndShowLive = function(dateStr, tourName) {
-    document.getElementById('search-input').value = tourName;
-    document.getElementById('tour-select').value = '';
-    document.getElementById('year-select').value = '';
-    document.getElementById('region-select').value = '';
+    resetFilterStates();
+    textFilterValue = tourName;
     document.getElementById('song-filter-input').value = '';
     switchToTab('search');
     applyFilters();
@@ -3636,12 +3698,10 @@ window.findAndShowLive = function(dateStr, tourName) {
 
 // ★追加: ツアー名と曲名で絞り込んだ状態で公演タブへ遷移する関数
 window.searchByTourAndSong = function(tourName, songName) {
-    document.getElementById('tour-select').value = '';
-    document.getElementById('year-select').value = '';
-    document.getElementById('region-select').value = '';
+    resetFilterStates();
     document.getElementById('attended-filter-toggle').checked = false;
-    
-    document.getElementById('search-input').value = tourName;
+
+    textFilterValue = tourName;
     
     const isMedleyIncluded = document.getElementById('medley-toggle').checked;
     const songInput = document.getElementById('song-filter-input');
@@ -3889,7 +3949,7 @@ function startConfetti() {
   
   class ExplosionParticle {
     constructor() {
-      const menuRect = document.getElementById('tour-select')?.getBoundingClientRect();
+      const menuRect = document.getElementById('tour-cat-row')?.getBoundingClientRect();
       const originX = menuRect ? (menuRect.left + menuRect.width / 2) : (width / 2);
       const originY = menuRect ? (menuRect.top + menuRect.height / 2) : (height / 2);
 

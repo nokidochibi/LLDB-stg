@@ -144,11 +144,11 @@ color: var(--text);
         /* アプリ画面コンテナ定義 */
         .app-screen {
             position: fixed; top: 60px; left: 0; width: 100%; height: calc(100% - 60px);
-            display: none; flex-direction: column;
+            display: flex; flex-direction: column; visibility: hidden; pointer-events: none;
             overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-            background-color: var(--bg); animation: fadeIn 0.3s ease-out;
+            background-color: var(--bg);
         }
-        .app-screen.active { display: flex; }
+        .app-screen.active { visibility: visible; pointer-events: auto; animation: fadeIn 0.3s ease-out; }
         
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         
@@ -218,11 +218,11 @@ color: var(--text);
         #global-search { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 300; display: none; align-items: flex-start; justify-content: center; padding: 12px; }
         .gs-panel { background: #fff; width: 100%; max-width: 560px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin-top: 48px; }
         .gs-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
-        #gs-input { flex: 1; font-size: 16px; outline: none; border: none; background: transparent; }
+        #gs-input { flex: 1; min-width: 0; font-size: 16px; outline: none; border: none; background: transparent; }
         .gs-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
         .gs-chip { font-size: 12px; font-weight: 700; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 99px; padding: 6px 12px; }
         .gs-clear { width: 28px; height: 28px; border-radius: 99px; background: #E2E8F0; color: #64748B; display: flex; align-items: center; justify-content: center; flex: none; }
-        .gs-close-text { color: #E63946; font-size: 14px; font-weight: 700; padding: 6px 4px; flex: none; }
+        .gs-close-text { color: #E63946; font-size: 14px; font-weight: 700; padding: 6px 4px; flex: none; white-space: nowrap; }
         .gs-close { padding: 6px; color: #64748b; }
         .gs-results { max-height: 60vh; overflow-y: auto; padding: 8px; }
         .gs-hint { color: #94a3b8; font-size: 13px; padding: 12px; text-align: center; }
@@ -375,7 +375,7 @@ color: var(--text);
   </div>
 
     <header id="main-app-header" class="bg-app-live text-white transition-colors duration-300">
-        <h1 class="font-black flex-1 min-w-0 whitespace-nowrap pr-1" id="header-title" style="font-size:min(20px,4.9vw)"><span id="header-title-text">Love Like DataBase</span> <span id="display-version" class="font-bold" style="font-size:17px;opacity:.95">vol.7.4</span></h1>
+        <h1 class="font-black flex-1 min-w-0 whitespace-nowrap pr-1" id="header-title" style="font-size:min(20px,4.9vw)"><span id="header-title-text">Love Like DataBase</span> <span id="display-version" class="font-bold" style="opacity:.95">vol.7.4</span></h1>
         
         <button id="header-search-btn" aria-label="検索" onclick="openGlobalSearch()" class="p-2 rounded-full hover:bg-white/20 transition active:scale-90 flex items-center justify-center w-9 h-9 flex-none">
             <i data-lucide="search" class="w-6 h-6"></i>
@@ -614,19 +614,19 @@ color: var(--text);
 
 
     <div id="app-live" class="app-screen active">
-        <iframe src="./index_LLDBLive.html?v=20261215r3" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBLive.html?v=20261215r4" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-trends" class="app-screen">
-        <iframe src="./index_LLDBTrends.html?v=20261215r3" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBTrends.html?v=20261215r4" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-songHelper" class="app-screen">
-        <iframe src="./index_LLDBSongHelper.html?v=20261215r3" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBSongHelper.html?v=20261215r4" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-history" class="app-screen">
-        <iframe src="./index_LLDBHistory.html?v=20261215r3" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBHistory.html?v=20261215r4" class="w-full h-full border-none"></iframe>
     </div>
 
 

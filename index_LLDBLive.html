@@ -516,7 +516,7 @@ button { font-size: var(--fs-sm) !important; }
 .jump-chip { flex: none; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .jump-chip.active { background: var(--app-live); color: #fff; border-color: var(--app-live); }
 .jump-chip-month.active { background: var(--brand); border-color: var(--brand); }
-.sort-toggle-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 10px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
+.sort-toggle-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 6px 10px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
     .random-live-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 700; color: var(--text-sub); white-space: nowrap; cursor: pointer; }
 .live-card { scroll-margin-top: 104px; }
     #app { overflow-anchor: none; }
@@ -543,6 +543,20 @@ button { font-size: var(--fs-sm) !important; }
     .compare-item.selected { background: var(--brand-light); font-weight: 700; color: var(--brand-dark); }
     .compare-result-box { margin-top: 12px; background: var(--surface-faint); border-radius: var(--radius-md); padding: 12px; }
 #song-filter-input::placeholder { font-size: var(--fs-xs); }
+.tour-cat-btn { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 800; font-size: 13px; border: 2px solid transparent; background: #F1F5F9; color: #64748B; transition: all .15s; }
+.tour-cat-btn:active { transform: scale(.97); }
+.tour-cat-pop.active { background: var(--color-pop); border-color: var(--color-pop); color: #fff; }
+.tour-cat-rock.active { background: var(--color-rock); border-color: var(--color-rock); color: #fff; }
+.tour-cat-aloha.active { background: var(--color-aloha); border-color: var(--color-aloha); color: #5B3A00; }
+.tour-cat-other.active { background: #64748B; border-color: #64748B; color: #fff; }
+.tour-cat-pop { color: var(--color-pop); }
+.tour-cat-rock { color: var(--color-rock); }
+.tour-cat-aloha { color: #B45309; }
+.region-panel { position: absolute; top: calc(100% + 6px); right: 0; width: min(320px, 86vw); background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 16px 32px -8px rgba(15,23,42,.25); padding: 10px; z-index: 60; max-height: 52vh; overflow-y: auto; }
+.region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.region-chip { min-height: 40px; border-radius: 9px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 12.5px; font-weight: 700; color: #475569; padding: 4px 2px; }
+.region-chip.active { background: #FDECEC; border-color: #F3B8C6; color: #C2183F; }
+.region-chip:active { transform: scale(.97); }
 .input-clear-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; align-items: center; justify-content: center; border: none; background: transparent; color: var(--text-faint); cursor: pointer; }
 .clear-all-btn { background: var(--surface); color: var(--error); border: 1px solid var(--error); box-shadow: none; }
 .venue-current-name { font-size: var(--fs-caption); color: var(--text-muted); font-weight: 400; }
@@ -641,7 +655,8 @@ details > summary { min-height: 44px; line-height: 1.3; }
     <div class="card-base bg-white border-0">
   <div class="flex gap-2 mb-2 items-center">
     <div class="relative flex-1">
-        <input type="text" id="search-input" placeholder="フリーワードで検索" class="w-full px-3 py-2 bg-gray-50 border-gray-200 focus:ring-2 focus:ring-red-200 focus:border-red-400 transition">
+        <input type="text" id="song-filter-input" placeholder="曲名で絞り込み" class="w-full px-3 py-2 bg-gray-50 border-gray-200 focus:ring-2 focus:ring-red-200 focus:border-red-400 transition" style="padding-right: 44px;">
+        <button id="song-filter-clear" class="input-clear-btn" aria-label="曲名の絞り込みを消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     
     <div class="flex-1 flex items-center justify-end gap-2">
@@ -656,42 +671,38 @@ details > summary { min-height: 44px; line-height: 1.3; }
     </div>
   </div>
 
-  <div class="flex gap-2 items-center mb-2">
-    <div class="relative flex-1">
-        <input type="text" id="song-filter-input" placeholder="曲名で絞り込み（入力／タブ選択）" class="w-full bg-gray-50 border-gray-200" style="padding-right: 44px;">
-        <button id="song-filter-clear" class="input-clear-btn" aria-label="曲名の絞り込みを消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
-    </div>
-  </div>
-
   <div class="flex flex-col gap-2 mb-2">
     <div class="flex gap-2">
       <select id="year-select" class="flex-1 text-gray-700 bg-gray-50 border-gray-200"><option value="">すべての年</option></select>
-      <select id="region-select" class="flex-1 text-gray-700 bg-gray-50 border-gray-200"><option value="">すべての都道府県</option></select>
+      <div class="relative flex-1">
+        <button id="region-btn" class="w-full text-left text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between" style="min-height:44px;"><span id="region-btn-label">すべての都道府県</span><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 flex-none"></i></button>
+        <div id="region-panel" class="region-panel" style="display:none;"></div>
+      </div>
     </div>
-    <div class="flex gap-2">
-      <select id="tour-select" class="text-gray-700 bg-gray-50 border-gray-200" style="flex:none;width:calc(50% - 4px);"><option value="">すべてのライブ</option><option value="pop">Love Like Pop</option><option value="rock">Love Like Rock</option><option value="aloha">Love Like Aloha</option><option value="other">その他のEvent</option></select>
-      <button id="random-live-btn" class="random-live-btn" onclick="openRandomLive()">🎲 ランダム</button>
+    <div class="flex gap-2" id="tour-cat-row">
+      <button class="tour-cat-btn tour-cat-pop" data-tour-cat="pop">POP</button>
+      <button class="tour-cat-btn tour-cat-rock" data-tour-cat="rock">ROCK</button>
+      <button class="tour-cat-btn tour-cat-aloha" data-tour-cat="aloha">ALOHA</button>
+      <button class="tour-cat-btn tour-cat-other" data-tour-cat="other">EVENT</button>
     </div>
   </div>
 </div>
 
     <div id="omikuji-trigger-area" class="my-4 py-1 tap-trigger select-none cursor-pointer text-gray-600 hover:text-gray-800 transition-colors bg-white/50 rounded-xl p-3 border border-dashed border-gray-200 text-center">
       <h3 class="font-bold text-base flex items-center justify-center gap-2">
-        <span id="omikuji-icon" class="inline-block text-lg">🎫</span>
+        <span id="omikuji-icon" class="inline-block text-lg">💫</span>
         <span>
           <span id="display-count-text">表示中の公演数</span>: 
           <span id="display-count" class="text-lg text-aiko-red">0</span> / <span id="total-count">0</span>
         </span>
       </h3>
+      <p class="text-[11px] text-gray-400 mt-1">💫をダブルタップでランダム表示</p>
     </div>
 
     <div class="jump-sticky">
-      <div class="flex items-center justify-between mb-2">
-        <div id="jump-bar" class="jump-bar" aria-label="年月ジャンプ"></div>
-        <button id="sort-toggle-btn" class="sort-toggle-btn" aria-label="公演の並び順を切り替える">新しい順 <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i></button>
-      </div>
       <div class="flex items-center gap-2">
         <div id="jump-month-bar" class="jump-bar jump-month-bar flex-1" aria-label="月ジャンプ"></div>
+        <button id="sort-toggle-btn" class="sort-toggle-btn" aria-label="公演の並び順を切り替える">新しい順 <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i></button>
         <button id="clear-all-btn" class="action-btn clear-all-btn" style="flex:none;">絞り込みをすべて解除</button>
       </div>
     </div>
@@ -746,7 +757,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
     <div class="flex items-center mt-6 mb-3 px-1 gap-1">
       <h3 id="song-ranking-header" class="font-bold text-gray-700 text-[15px] flex-1 cursor-pointer select-none tap-trigger flex items-center gap-1">
-        <span id="song-ranking-icon" class="inline-block">🎸</span> ランキング
+        <span id="song-ranking-icon" class="inline-block">💫</span> ランキング
       </h3>
       <div class="flex gap-1 items-center shrink-0">
         <div onclick="updateSongSort('count')" class="flex items-center gap-0.5 bg-white px-2 py-1.5 rounded-lg shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-all">
@@ -797,8 +808,8 @@ details > summary { min-height: 44px; line-height: 1.3; }
       </div>
     </div>
     <div class="venue-tabs mb-3">
-      <div class="venue-tab active" data-venue-tab="venue" id="venue-tab-header">会場ランキング</div>
-      <div class="venue-tab" data-venue-tab="region" id="region-tab-header">都道府県ランキング</div>
+      <div class="venue-tab active" data-venue-tab="venue" id="venue-tab-header">💫 会場ランキング</div>
+      <div class="venue-tab" data-venue-tab="region" id="region-tab-header">💫 都道府県ランキング</div>
     </div>
     <div id="venue-ranking-container" class="mt-2"></div>
     <div id="region-ranking-container" class="mt-2" style="display:none"></div>
@@ -1059,7 +1070,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261215r3"></script>
+<script src="index_LLDBLive.js?v=20261215r4"></script>
 
 
 <script>
