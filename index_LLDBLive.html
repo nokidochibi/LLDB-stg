@@ -542,7 +542,9 @@ button { font-size: var(--fs-sm) !important; }
     .compare-item { display: block; width: 100%; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); background: none; }
     .compare-item.selected { background: var(--brand-light); font-weight: 700; color: var(--brand-dark); }
     .compare-result-box { margin-top: 12px; background: var(--surface-faint); border-radius: var(--radius-md); padding: 12px; }
-#song-filter-input::placeholder { font-size: var(--fs-xs); }
+#song-filter-input { color: #374151; }
+#song-filter-input::placeholder { font-size: var(--fs-base); color: #6B7280; }
+#region-btn, #year-btn { font-size: var(--fs-base) !important; }
 .tour-cat-btn { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 800; font-size: 13px; border: 2px solid transparent; background: #F1F5F9; color: #64748B; transition: all .15s; }
 .tour-cat-btn:active { transform: scale(.97); }
 .tour-cat-pop.active { background: var(--color-pop); border-color: var(--color-pop); color: #fff; }
@@ -673,7 +675,10 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
   <div class="flex flex-col gap-2 mb-2">
     <div class="flex gap-2">
-      <select id="year-select" class="flex-1 text-gray-700 bg-gray-50 border-gray-200"><option value="">すべての年</option></select>
+      <div class="relative flex-1">
+        <button id="year-btn" class="w-full text-left text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between" style="min-height:44px;"><span id="year-btn-label">すべての年</span><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 flex-none"></i></button>
+        <div id="year-panel" class="region-panel" style="display:none;left:0;right:auto;"></div>
+      </div>
       <div class="relative flex-1">
         <button id="region-btn" class="w-full text-left text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between" style="min-height:44px;"><span id="region-btn-label">すべての都道府県</span><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 flex-none"></i></button>
         <div id="region-panel" class="region-panel" style="display:none;"></div>
@@ -1070,7 +1075,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261215r4"></script>
+<script src="index_LLDBLive.js?v=20261215r5"></script>
 
 
 <script>
