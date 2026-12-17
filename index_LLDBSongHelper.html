@@ -262,28 +262,6 @@
         .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
     
     /* ===== ダークモード ===== */
-    :root[data-theme="dark"] {
-      --bg: #0F172A; --surface: #1E293B; --surface-muted: #243349; --surface-faint: #1B2638;
-      --text: #E2E8F0; --text-sub: #CBD5E1; --text-muted: #94A3B8; --text-faint: #64748B; --text-strong: #F8FAFC;
-      --border: #334155; --border-strong: #475569;
-      --brand-light: #3B1D22; --success-light: #123B36; --warning-light: #3A2E12; --error-light: #3B1D22; --info-light: #0C2D3F;
-      --success-ring: #3F6212; --warning-ring: #854D0E; --info-ring: #075985;
-      --aiko-bg: #0F172A; --accent-light: #3B1D22;
-    }
-    :root[data-theme="dark"] body { background: var(--bg); color: var(--text); }
-    :root[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
-    :root[data-theme="dark"] .bg-gray-50 { background-color: var(--surface-faint) !important; }
-    :root[data-theme="dark"] .bg-gray-100 { background-color: var(--surface-muted) !important; }
-    :root[data-theme="dark"] .text-gray-800 { color: #F1F5F9 !important; }
-    :root[data-theme="dark"] .text-gray-700 { color: #E2E8F0 !important; }
-    :root[data-theme="dark"] .text-gray-600 { color: #CBD5E1 !important; }
-    :root[data-theme="dark"] .text-gray-500 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-400 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-300 { color: #64748B !important; }
-    :root[data-theme="dark"] .border-gray-100 { border-color: var(--border) !important; }
-    :root[data-theme="dark"] .border-gray-200 { border-color: var(--border-strong) !important; }
-    :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background-color: var(--surface-faint); color: var(--text); }
-    :root[data-theme="dark"] .modal-content, :root[data-theme="dark"] .modal-card-expanded { background: var(--surface); color: var(--text); }
     /* スケルトン */
     .skeleton-card { border-radius: var(--radius-md); background: var(--surface); padding: 16px; margin-bottom: 12px; }
     .skeleton-line { height: 14px; border-radius: 6px; margin-bottom: 10px; background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s infinite; }
@@ -1780,7 +1758,7 @@ function setupDevSwipeEvents() {
     </script>
 
 <script>
-(function(){function apply(){var pref='auto';try{pref=localStorage.getItem('lldb_theme')||'auto';}catch(e){}var dark=pref==='dark'||(pref==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';if(window.Chart){Chart.defaults.color=dark?'#CBD5E1':'#64748B';Chart.defaults.borderColor=dark?'rgba(148,163,184,.25)':'rgba(0,0,0,.1)';Object.values(Chart.instances||{}).forEach(function(c){try{c.update();}catch(e){}});}}apply();window.addEventListener('storage',function(e){if(e.key==='lldb_theme')apply();});try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply);}catch(e){}window.__applyTheme=apply;})();
+(function(){try{localStorage.removeItem('lldb_theme');}catch(e){}document.documentElement.dataset.theme='light';if(window.Chart){Chart.defaults.color='#64748B';Chart.defaults.borderColor='rgba(0,0,0,.1)';}})();
 </script>
 </body>
 </html>

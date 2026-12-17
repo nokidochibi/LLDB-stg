@@ -531,13 +531,6 @@ button { font-size: var(--fs-sm) !important; }
     .venue-facts-links a { font-size: var(--fs-xs); font-weight: 700; color: var(--info); border: 1px solid var(--info-ring); background: var(--info-light); border-radius: 99px; padding: 6px 12px; text-decoration: none; }
     .nav-badge { position: absolute; top: 2px; right: calc(50% - 16px); width: 9px; height: 9px; border-radius: 99px; background: var(--brand); display: none; }
     .fav-toggle-btn.active { background: #FFFBEB; border-color: #F59E0B; color: #B45309; }
-    .share-records-btn { width: 100%; min-height: 44px; border-radius: var(--radius-md); background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); border: none; }
-    .share-note { font-size: var(--fs-xs); color: var(--warning-dark); background: var(--warning-light); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 8px; }
-    .share-check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); margin-bottom: 8px; }
-    .share-textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; font-size: var(--fs-sm); background: var(--surface-faint); }
-    .share-btns { display: flex; gap: 8px; margin-top: 10px; }
-    .share-btn-x { flex: 1; min-height: 44px; border-radius: var(--radius-md); background: #111827; color: #fff; font-weight: 700; border: none; }
-    .share-btn-copy { flex: 1; min-height: 44px; border-radius: var(--radius-md); background: var(--surface); color: var(--text-sub); font-weight: 700; border: 1px solid var(--border); }
     .compare-search { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; font-size: var(--fs-sm); margin-bottom: 8px; background: var(--surface-faint); }
     .compare-item { display: block; width: 100%; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); background: none; }
     .compare-item.selected { background: var(--brand-light); font-weight: 700; color: var(--brand-dark); }
@@ -607,38 +600,11 @@ details > summary { min-height: 44px; line-height: 1.3; }
     }
 
     /* ===== ダークモード ===== */
-    :root[data-theme="dark"] {
-      --bg: #0F172A; --surface: #1E293B; --surface-muted: #243349; --surface-faint: #1B2638;
-      --text: #E2E8F0; --text-sub: #CBD5E1; --text-muted: #94A3B8; --text-faint: #64748B; --text-strong: #F8FAFC;
-      --border: #334155; --border-strong: #475569;
-      --brand-light: #3B1D22; --success-light: #123B36; --warning-light: #3A2E12; --error-light: #3B1D22; --info-light: #0C2D3F;
-      --success-ring: #3F6212; --warning-ring: #854D0E; --info-ring: #075985;
-      --aiko-bg: #0F172A; --accent-light: #3B1D22;
-    }
-    :root[data-theme="dark"] body { background: var(--bg); color: var(--text); }
-    :root[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
-    :root[data-theme="dark"] .bg-gray-50 { background-color: var(--surface-faint) !important; }
-    :root[data-theme="dark"] .bg-gray-100 { background-color: var(--surface-muted) !important; }
-    :root[data-theme="dark"] .text-gray-800 { color: #F1F5F9 !important; }
-    :root[data-theme="dark"] .text-gray-700 { color: #E2E8F0 !important; }
-    :root[data-theme="dark"] .text-gray-600 { color: #CBD5E1 !important; }
-    :root[data-theme="dark"] .text-gray-500 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-400 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-300 { color: #64748B !important; }
-    :root[data-theme="dark"] .border-gray-100 { border-color: var(--border) !important; }
-    :root[data-theme="dark"] .border-gray-200 { border-color: var(--border-strong) !important; }
-    :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background-color: var(--surface-faint); color: var(--text); }
-    :root[data-theme="dark"] .modal-content, :root[data-theme="dark"] .modal-card-expanded { background: var(--surface); color: var(--text); }
     /* スケルトン */
     .skeleton-card { border-radius: var(--radius-md); background: var(--surface); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
     .skeleton-line { height: 14px; border-radius: 6px; margin-bottom: 10px; background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border-strong) 50%, var(--surface-muted) 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s infinite; }
     @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    :root[data-theme="dark"] nav { background-color: rgba(30, 41, 59, 0.95); }
-    :root[data-theme="dark"] .tab-item { color: var(--text-muted); }
-    :root[data-theme="dark"] .tab-item.active { color: var(--text-strong); }
-    :root[data-theme="dark"] .jump-bar { background: var(--surface); }
-    :root[data-theme="dark"] .detail-sheet { background: var(--surface); }
 </style>
 </head>
 <body>
@@ -743,9 +709,9 @@ details > summary { min-height: 44px; line-height: 1.3; }
     <div class="card-base bg-white border-0 mb-4">
       <div class="flex gap-2 mb-3 items-center">
         <div class="relative flex-1">
-            <input type="text" id="song-search-input" placeholder="楽曲名で検索" class="w-full px-3 bg-gray-50 border-gray-200">
+            <input type="text" id="song-search-input" placeholder="楽曲名で検索" class="w-full px-3 bg-gray-50 border-gray-200" style="padding-right: 44px;">
+            <button id="song-search-clear" class="input-clear-btn" aria-label="楽曲名の検索を消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-        <button id="song-clear-btn" class="action-btn clear-all-btn">解除</button>
         <button id="show-setlist-btn" class="action-btn setlist-btn" style="display: none;">公演を見る</button>
       </div>
       <div class="flex justify-between items-center">
@@ -922,7 +888,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 
   <div id="records-content" class="hidden">
     <div class="mb-3">
-      <button class="share-records-btn" onclick="shareRecordsImage()">🖼️ 参戦記録を画像でシェア</button>
+
     </div>
     <div class="mb-5">
       <h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-aiko-red"></i> あなたの年別参戦回数</h3>
@@ -1075,11 +1041,11 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261215r5"></script>
+<script src="index_LLDBLive.js?v=20261217r1"></script>
 
 
 <script>
-(function(){function apply(){var pref='auto';try{pref=localStorage.getItem('lldb_theme')||'auto';}catch(e){}var dark=pref==='dark'||(pref==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';if(window.Chart){Chart.defaults.color=dark?'#CBD5E1':'#64748B';Chart.defaults.borderColor=dark?'rgba(148,163,184,.25)':'rgba(0,0,0,.1)';Object.values(Chart.instances||{}).forEach(function(c){try{c.update();}catch(e){}});}}apply();window.addEventListener('storage',function(e){if(e.key==='lldb_theme')apply();});try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply);}catch(e){}window.__applyTheme=apply;})();
+(function(){try{localStorage.removeItem('lldb_theme');}catch(e){}document.documentElement.dataset.theme='light';if(window.Chart){Chart.defaults.color='#64748B';Chart.defaults.borderColor='rgba(0,0,0,.1)';}})();
 </script>
 </body>
 </html>

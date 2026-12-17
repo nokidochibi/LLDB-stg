@@ -241,37 +241,11 @@ color: var(--text);
         .ob-start { width: 100%; margin-top: 18px; padding: 13px; border-radius: 999px; background: #E63946; color: #fff; font-weight: 800; font-size: 15px; }
     
     /* ===== ダークモード ===== */
-    :root[data-theme="dark"] {
-      --bg: #0F172A; --surface: #1E293B; --surface-muted: #243349; --surface-faint: #1B2638;
-      --text: #E2E8F0; --text-sub: #CBD5E1; --text-muted: #94A3B8; --text-faint: #64748B; --text-strong: #F8FAFC;
-      --border: #334155; --border-strong: #475569;
-      --brand-light: #3B1D22; --success-light: #123B36; --warning-light: #3A2E12; --error-light: #3B1D22; --info-light: #0C2D3F;
-      --success-ring: #3F6212; --warning-ring: #854D0E; --info-ring: #075985;
-      --aiko-bg: #0F172A; --accent-light: #3B1D22;
-    }
-    :root[data-theme="dark"] body { background: var(--bg); color: var(--text); }
-    :root[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
-    :root[data-theme="dark"] .bg-gray-50 { background-color: var(--surface-faint) !important; }
-    :root[data-theme="dark"] .bg-gray-100 { background-color: var(--surface-muted) !important; }
-    :root[data-theme="dark"] .text-gray-800 { color: #F1F5F9 !important; }
-    :root[data-theme="dark"] .text-gray-700 { color: #E2E8F0 !important; }
-    :root[data-theme="dark"] .text-gray-600 { color: #CBD5E1 !important; }
-    :root[data-theme="dark"] .text-gray-500 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-400 { color: #94A3B8 !important; }
-    :root[data-theme="dark"] .text-gray-300 { color: #64748B !important; }
-    :root[data-theme="dark"] .border-gray-100 { border-color: var(--border) !important; }
-    :root[data-theme="dark"] .border-gray-200 { border-color: var(--border-strong) !important; }
-    :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background-color: var(--surface-faint); color: var(--text); }
-    :root[data-theme="dark"] .modal-content, :root[data-theme="dark"] .modal-card-expanded { background: var(--surface); color: var(--text); }
     /* スケルトン */
     .skeleton-card { border-radius: var(--radius-md); background: var(--surface); padding: 16px; margin-bottom: 12px; }
     .skeleton-line { height: 14px; border-radius: 6px; margin-bottom: 10px; background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s infinite; }
     @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    :root[data-theme="dark"] #noren-menu { background-color: rgba(30, 41, 59, 0.98); }
-    :root[data-theme="dark"] .noren-item { background-color: rgba(36, 51, 73, 0.6) !important; }
-    :root[data-theme="dark"] .bg-gray-50\/50 { background-color: rgba(36, 51, 73, 0.6) !important; }
-    :root[data-theme="dark"] header { background-color: var(--brand); }
 </style>
 
     <div id="noren-overlay" onclick="toggleNoren()"></div>
@@ -332,14 +306,6 @@ color: var(--text);
         </div>
 
 
-        <div class="noren-item bg-gray-50/50" onclick="cycleTheme()">
-            <div class="noren-icon" style="background:#334155;"><i data-lucide="moon" class="w-6 h-6"></i></div>
-            <div class="flex-1">
-                <div class="font-bold text-gray-600 text-lg">表示テーマ</div>
-                <div class="text-xs text-gray-400 mt-0.5" id="theme-mode-label">自動（端末に合わせる）</div>
-            </div>
-            <i data-lucide="refresh-cw" class="text-gray-300 w-5 h-5"></i>
-        </div>
 
         <div class="noren-item bg-gray-50/50" onclick="openSetlistForm()">
             <div class="noren-icon bg-info"><i data-lucide="send" class="w-6 h-6"></i></div>
@@ -614,19 +580,19 @@ color: var(--text);
 
 
     <div id="app-live" class="app-screen active">
-        <iframe src="./index_LLDBLive.html?v=20261215r5" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBLive.html?v=20261217r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-trends" class="app-screen">
-        <iframe src="./index_LLDBTrends.html?v=20261215r5" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBTrends.html?v=20261217r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-songHelper" class="app-screen">
-        <iframe src="./index_LLDBSongHelper.html?v=20261215r5" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBSongHelper.html?v=20261217r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-history" class="app-screen">
-        <iframe src="./index_LLDBHistory.html?v=20261215r5" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBHistory.html?v=20261217r1" class="w-full h-full border-none"></iframe>
     </div>
 
 
@@ -1645,17 +1611,6 @@ const modal = document.getElementById('mylldb-modal');
             document.getElementById('gs-clear').style.display = 'flex';
             inp.dispatchEvent(new Event('input'));
         }
-        function themeLabel(pref) { return pref === 'dark' ? 'ダーク' : pref === 'light' ? 'ライト' : '自動（端末に合わせる）'; }
-        function cycleTheme() {
-            let pref = 'auto';
-            try { pref = localStorage.getItem('lldb_theme') || 'auto'; } catch (e) {}
-            const next = pref === 'auto' ? 'dark' : pref === 'dark' ? 'light' : 'auto';
-            try { localStorage.setItem('lldb_theme', next); } catch (e) {}
-            if (window.__applyTheme) window.__applyTheme();
-            const lbl = document.getElementById('theme-mode-label');
-            if (lbl) lbl.textContent = themeLabel(next);
-        }
-        (function(){ try { const p = localStorage.getItem('lldb_theme') || 'auto'; const lbl = document.getElementById('theme-mode-label'); if (lbl) lbl.textContent = themeLabel(p); } catch (e) {} })();
         function openGlobalSearch() {
             const el = document.getElementById('global-search');
             el.style.display = 'flex';
@@ -1736,7 +1691,7 @@ const modal = document.getElementById('mylldb-modal');
     </script>
 
 <script>
-(function(){function apply(){var pref='auto';try{pref=localStorage.getItem('lldb_theme')||'auto';}catch(e){}var dark=pref==='dark'||(pref==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';if(window.Chart){Chart.defaults.color=dark?'#CBD5E1':'#64748B';Chart.defaults.borderColor=dark?'rgba(148,163,184,.25)':'rgba(0,0,0,.1)';Object.values(Chart.instances||{}).forEach(function(c){try{c.update();}catch(e){}});}}apply();window.addEventListener('storage',function(e){if(e.key==='lldb_theme')apply();});try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply);}catch(e){}window.__applyTheme=apply;})();
+(function(){try{localStorage.removeItem('lldb_theme');}catch(e){}document.documentElement.dataset.theme='light';if(window.Chart){Chart.defaults.color='#64748B';Chart.defaults.borderColor='rgba(0,0,0,.1)';}})();
 </script>
 </body>
 </html>
