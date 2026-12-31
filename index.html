@@ -341,29 +341,14 @@ color: var(--text);
   </div>
 
     <header id="main-app-header" class="bg-app-live text-white transition-colors duration-300">
-        <h1 class="font-black flex-1 min-w-0 whitespace-nowrap pr-1" id="header-title" style="font-size:min(20px,4.9vw)"><span id="header-title-text">Love Like DataBase</span> <span id="display-version" style="font-weight:900;opacity:.95">vol.7.4</span></h1>
+        <h1 class="font-black flex-1 min-w-0 whitespace-nowrap pr-1" id="header-title" style="font-size:22px;letter-spacing:.025em"><span id="header-title-text">Love Like DataBase</span> <span id="display-version" style="font-weight:900;opacity:.95">vol.7.4</span></h1>
         
-        <button id="header-search-btn" aria-label="検索" onclick="openGlobalSearch()" class="p-2 rounded-full hover:bg-white/20 transition active:scale-90 flex items-center justify-center w-9 h-9 flex-none">
-            <i data-lucide="search" class="w-6 h-6"></i>
-        </button>
         <button id="header-menu-btn" aria-label="メニューを開く" onclick="toggleNoren()" class="p-2 rounded-full hover:bg-white/20 transition active:scale-90 flex items-center justify-center w-10 h-10">
             <span class="flower-icon select-none">🌸</span>
         </button>
     </header>
 
 
-    <!-- ★B4 全画面共通検索 -->
-    <div id="global-search" style="display:none;">
-        <div class="gs-panel">
-            <div class="gs-head">
-                <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
-                <input type="text" id="gs-input" placeholder="曲・公演・会場を検索" autocomplete="off">
-                <button class="gs-clear" id="gs-clear" onclick="clearGlobalSearch()" aria-label="入力を消す" style="display:none;"><i data-lucide="x" class="w-4 h-4"></i></button>
-                <button class="gs-close-text" onclick="closeGlobalSearch()">閉じる</button>
-            </div>
-            <div id="gs-results" class="gs-results"><p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p></div>
-        </div>
-    </div>
 
     <div id="about-modal" onclick="closeAboutModal()">
         <div class="modal-card" onclick="event.stopPropagation()">
@@ -580,19 +565,19 @@ color: var(--text);
 
 
     <div id="app-live" class="app-screen active">
-        <iframe src="./index_LLDBLive.html?v=20261217r1" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBLive.html?v=20261231r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-trends" class="app-screen">
-        <iframe src="./index_LLDBTrends.html?v=20261217r1" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBTrends.html?v=20261231r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-songHelper" class="app-screen">
-        <iframe src="./index_LLDBSongHelper.html?v=20261217r1" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBSongHelper.html?v=20261231r1" class="w-full h-full border-none"></iframe>
     </div>
 
     <div id="app-history" class="app-screen">
-        <iframe src="./index_LLDBHistory.html?v=20261217r1" class="w-full h-full border-none"></iframe>
+        <iframe src="./index_LLDBHistory.html?v=20261231r1" class="w-full h-full border-none"></iframe>
     </div>
 
 
@@ -1586,103 +1571,7 @@ const modal = document.getElementById('mylldb-modal');
             setTimeout(() => postToLive({ type: 'showAnniversary' }), 600);
         }
 
-        // ===== ★B4 全画面共通検索 =====
-        let gsIndex = null;
-        let gsLoading = false;
-        function gsHistory() {
-            try { return JSON.parse(localStorage.getItem('lldb_gs_history')) || []; } catch (e) { return []; }
-        }
-        function gsSaveHistory(q) {
-            if (!q) return;
-            try {
-                let arr = gsHistory().filter(x => x !== q);
-                arr.unshift(q);
-                localStorage.setItem('lldb_gs_history', JSON.stringify(arr.slice(0, 8)));
-            } catch (e) {}
-        }
-        function gsRenderHistory() {
-            const hist = gsHistory();
-            if (!hist.length) return '<p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p>';
-            return '<p class="gs-hint">最近の検索</p><div class="gs-chips">' + hist.map(h => `<button class="gs-chip" onclick="gsUseHistory('${h.replace(/'/g, "\\'")}')">${h}</button>`).join('') + '</div>';
-        }
-        function gsUseHistory(q) {
-            const inp = document.getElementById('gs-input');
-            inp.value = q;
-            document.getElementById('gs-clear').style.display = 'flex';
-            inp.dispatchEvent(new Event('input'));
-        }
-        function openGlobalSearch() {
-            const el = document.getElementById('global-search');
-            el.style.display = 'flex';
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('gs-input').focus(), 60);
-            if (!gsIndex && !gsLoading) loadGlobalSearchIndex();
-        }
-        function clearGlobalSearch() {
-            const inp = document.getElementById('gs-input');
-            inp.value = '';
-            document.getElementById('gs-clear').style.display = 'none';
-            document.getElementById('gs-results').innerHTML = gsRenderHistory();
-            inp.focus();
-        }
-        function closeGlobalSearch() {
-            document.getElementById('global-search').style.display = 'none';
-        }
-        document.getElementById('global-search').addEventListener('click', (e) => {
-            if (e.target.id === 'global-search') closeGlobalSearch();
-        });
-        async function loadGlobalSearchIndex() {
-            gsLoading = true;
-            const resEl = document.getElementById('gs-results');
-            resEl.innerHTML = '<p class="gs-hint">読み込み中…</p>';
-            try {
-                const res = await fetch('https://lldb.noki-dochibi.workers.dev/');
-                const data = await res.json();
-                const songs = Object.keys(data.songData || {});
-                const lives = data.liveRecords || [];
-                const venueMap = new Map();
-                lives.forEach(r => {
-                    const key = `${r.venue} (${r.region})`;
-                    venueMap.set(key, (venueMap.get(key) || 0) + 1);
-                });
-                gsIndex = { songs, lives, venues: [...venueMap.entries()].map(([key, count]) => ({ key, count })) };
-                resEl.innerHTML = '<p class="gs-hint">曲名、ツアー名、会場名で探せるよ。</p>';
-            } catch (e) {
-                resEl.innerHTML = '<p class="gs-hint">うまく読み込めなかったみたい。もう一度開いてみてね。</p>';
-            }
-            gsLoading = false;
-        }
-        document.getElementById('gs-input').addEventListener('input', (e) => {
-            document.getElementById('gs-clear').style.display = e.target.value ? 'flex' : 'none';
-            const q = e.target.value.trim().toLowerCase();
-            const resEl = document.getElementById('gs-results');
-            if (!gsIndex) { resEl.innerHTML = '<p class="gs-hint">読み込み中…</p>'; return; }
-            if (!q) { resEl.innerHTML = gsRenderHistory(); return; }
-            const songs = gsIndex.songs.filter(t => t.toLowerCase().includes(q)).slice(0, 6);
-            const lives = gsIndex.lives.filter(r => (r.tourName + r.date + r.venue).toLowerCase().includes(q)).slice(0, 6);
-            const venues = gsIndex.venues.filter(v => v.key.toLowerCase().includes(q)).slice(0, 6);
-            if (!songs.length && !lives.length && !venues.length) {
-                resEl.innerHTML = '<p class="gs-hint">見つからなかったよ。別の言葉で探してみてね。</p>';
-                return;
-            }
-            let html = '';
-            if (songs.length) {
-                html += '<div class="gs-group">曲</div>' + songs.map(t =>
-                    `<button class="gs-item" onclick="gsGoSong('${t.replace(/'/g, "\\'")}')"><span class="gs-badge">曲</span><span>${t}</span></button>`).join('');
-            }
-            if (lives.length) {
-                html += '<div class="gs-group">公演</div>' + lives.map(r =>
-                    `<button class="gs-item" onclick="gsGoLive('${r.date}', '${r.venue.replace(/'/g, "\\'")}')"><span class="gs-badge">公演</span><span>${r.date} ${r.tourName}<small>${r.venue}</small></span></button>`).join('');
-            }
-            if (venues.length) {
-                html += '<div class="gs-group">会場</div>' + venues.map(v =>
-                    `<button class="gs-item" onclick="gsGoVenue('${v.key.replace(/'/g, "\\'")}')"><span class="gs-badge">会場</span><span>${v.key}<small>${v.count}公演</small></span></button>`).join('');
-            }
-            resEl.innerHTML = html;
-        });
-        function gsGoSong(t) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/song/' + encodeURIComponent(t)); }
-        function gsGoLive(date, venue) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute(`#/live/${date}/${encodeURIComponent(venue)}`); }
-        function gsGoVenue(key) { gsSaveHistory(document.getElementById('gs-input').value.trim()); closeGlobalSearch(); openLiveRoute('#/venue/' + encodeURIComponent(key)); }
+
     </script>
 <script>
         if ('serviceWorker' in navigator) {
