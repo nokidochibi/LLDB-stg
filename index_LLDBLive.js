@@ -2272,6 +2272,7 @@ function selectVenue(fullVenueName) {
   selectedVenueInfo = { type: 'venue', name: fullVenueName };
   document.getElementById('venue-search-input').value = fullVenueName;
   openTabSearchBar('venue-search-bar', 'venue-search-toggle');
+  updateVenueClearBtn();
   switchToTab('venue');
   document.querySelectorAll('.venue-tab').forEach(t => t.classList.remove('active'));
   document.querySelector('.venue-tab[data-venue-tab="venue"]').classList.add('active');
@@ -2289,6 +2290,7 @@ function selectRegion(regionName) {
   selectedVenueInfo = { type: 'region', name: regionName };
   document.getElementById('venue-search-input').value = regionName;
   openTabSearchBar('venue-search-bar', 'venue-search-toggle');
+  updateVenueClearBtn();
   switchToTab('venue');
   document.querySelectorAll('.venue-tab').forEach(t => t.classList.remove('active'));
   document.querySelector('.venue-tab[data-venue-tab="region"]').classList.add('active');
@@ -3236,6 +3238,12 @@ function clearSongBoth() {
 }
 
 // ★修正(2026-12-31): 検索バーが閉じていても、値が入ったら開いて見せる
+// ★修正(2027-01-01): 場所タブは窓をタップしなくても、値が入っていれば✖を表示する
+function updateVenueClearBtn() {
+  const input = document.getElementById('venue-search-input');
+  const btn = document.getElementById('venue-clear-btn');
+  if (input && btn) btn.style.display = (input.value || document.activeElement === input) ? 'flex' : 'none';
+}
 function openTabSearchBar(barId, btnId) {
   const bar = document.getElementById(barId);
   if (bar) bar.style.display = 'block';
