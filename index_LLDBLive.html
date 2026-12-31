@@ -670,7 +670,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
     </div>
 
-    <div id="omikuji-trigger-area" class="my-4 py-1 tap-trigger select-none cursor-pointer text-gray-600 hover:text-gray-800 transition-colors bg-white/50 rounded-xl p-3 border border-dashed border-gray-200 text-center">
+    <div id="omikuji-trigger-area" class="my-2 tap-trigger select-none cursor-pointer text-gray-600 hover:text-gray-800 transition-colors bg-white/50 rounded-xl px-3 py-2 border border-dashed border-gray-200 text-center">
       <h3 class="font-bold text-base flex items-center justify-center gap-2">
         <span id="omikuji-icon" class="inline-block text-lg">🥤</span>
         <span>
@@ -679,12 +679,6 @@ details > summary { min-height: 44px; line-height: 1.3; }
         </span>
       </h3>
       <p class="text-[11px] text-gray-400 mt-1">🥤をダブルタップでランダム表示</p>
-    </div>
-
-    <div class="jump-sticky">
-      <div class="flex items-center gap-2">
-        <div id="jump-month-bar" class="jump-bar jump-month-bar flex-1" aria-label="月ジャンプ"></div>
-      </div>
     </div>
 
     <div id="live-list-container" class="space-y-3">
@@ -756,7 +750,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
  <p id="venue-asof-note" class="text-right text-[11px] text-gray-400 mb-2"></p>
 
 <div class="mb-5">
-<h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart" class="w-4 h-4 text-aiko-red"></i> 年別開催回数</h3>
+<h3 class="font-bold mb-2 text-gray-700 text-base flex items-center gap-2"><i data-lucide="bar-chart" class="w-4 h-4 text-aiko-red"></i> <span id="venue-year-title">年別開催回数</span></h3>
 <div class="card-base bg-white p-2">
 <canvas id="venue-live-count-chart" style="height:220px; max-height:220px"></canvas>
 </div>
@@ -890,6 +884,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
   </div>
 
   <div id="tab-records" class="tab-content" style="display:none">
+ <p id="record-asof-note" class="text-right text-[11px] text-gray-400 mb-2"></p>
   <div id="records-unregistered" class="card-base bg-white text-center py-10 hidden">
     <p class="text-gray-500 text-sm">
       この機能は <a href="#" onclick="window.parent.postMessage({type: 'openMyLLDB'}, '*'); return false;" class="text-aiko-red underline font-bold">My LLDB</a> に登録すると使えるよ
@@ -1051,7 +1046,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20261231r1"></script>
+<script src="index_LLDBLive.js?v=20270101r1"></script>
 
 
 <script>

@@ -355,6 +355,8 @@ try {
     if (songNote) songNote.textContent = asofText;
     const venueNote = document.getElementById('venue-asof-note');
     if (venueNote) venueNote.textContent = asofText;
+    const recordNote = document.getElementById('record-asof-note');
+    if (recordNote) recordNote.textContent = asofText;
   }
 } catch(e) { console.error(e); }
 
@@ -697,6 +699,9 @@ function renderTotalLiveCategorySummary(targetSong = null) {
 }
 
 function renderVenueLiveCountChart() {
+// ★修正(2027-01-01): 楽曲タブのように「年別開催回数：東京都」「：Zepp Tokyo (東京都)」と対象を付ける
+const venueYearTitle = document.getElementById('venue-year-title');
+if (venueYearTitle) venueYearTitle.textContent = selectedVenueInfo ? `年別開催回数：${selectedVenueInfo.name}` : '年別開催回数';
 const canvas = document.getElementById('venue-live-count-chart');
 if (!canvas) return;
 if (chartInstances.venueLiveCount) chartInstances.venueLiveCount.destroy();
@@ -2172,7 +2177,9 @@ function setupSheetSwipe() {
   };
   sheet.addEventListener('pointerup', endDrag);
   sheet.addEventListener('pointercancel', endDrag);
-  sheet.addEventListener('lostpointercapture', endDrag);
+  // ★修正(2027-01-01): 掴み先がシートへ移る時のlostpointercapture（元の要素で発生し伝わる）で
+  // ドラッグ終了と誤判定し、掴んでも下がらなくなっていた。シート自身の時だけ終了にする
+  sheet.addEventListener('lostpointercapture', (e) => { if (e.target === sheet) endDrag(); });
 }
 
 function copySetlist() {
@@ -3202,7 +3209,8 @@ function cleanSongFilterValue(v) {
 }
 function updateSongSearchClearBtn() {
   const btn = document.getElementById('song-search-clear');
-  if (btn) btn.style.display = document.getElementById('song-search-input').value ? 'flex' : 'none';
+  const input = document.getElementById('song-search-input');
+  if (btn && input) btn.style.display = (input.value || document.activeElement === input) ? 'flex' : 'none';
 }
 function mirrorSongFilterToSongTab() {
   const cleaned = cleanSongFilterValue(document.getElementById('song-filter-input').value);
@@ -3236,7 +3244,7 @@ function openTabSearchBar(barId, btnId) {
 function updateSongFilterClearBtn() {
   const btn = document.getElementById('song-filter-clear');
   const input = document.getElementById('song-filter-input');
-  if (btn && input) btn.style.display = input.value ? 'flex' : 'none';
+  if (btn && input) btn.style.display = (input.value || document.activeElement === input) ? 'flex' : 'none';
   if (input) input.classList.toggle('filter-selected', !!input.value);
 }
 
@@ -3292,22 +3300,23 @@ function setupEventListeners() {
       const opening = bar.style.display === 'none';
       bar.style.display = opening ? 'block' : 'none';
       btn.classList.toggle('active', opening);
-      if (opening) document.getElementById(inputId)?.focus();
     });
+  });
+  // ★修正(2027-01-01): 入力欄にカーソルを当てたらいつでも✖を出す
+  [['song-filter-input', 'song-filter-clear'], ['song-search-input', 'song-search-clear'],
+   ['venue-search-input', 'venue-clear-btn'], ['record-song-search', 'record-song-clear-btn']].forEach(([inputId, btnId]) => {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    if (!input || !btn) return;
+    input.addEventListener('focus', () => { btn.style.display = 'flex'; });
+    input.addEventListener('blur', () => { setTimeout(() => { if (!input.value) btn.style.display = 'none'; }, 200); });
   });
   const venueInput = document.getElementById('venue-search-input');
   const venueClear = document.getElementById('venue-clear-btn');
-  if (venueInput && venueClear) venueInput.addEventListener('input', () => { venueClear.style.display = venueInput.value ? 'flex' : 'none'; });
+  if (venueInput && venueClear) venueInput.addEventListener('input', () => { venueClear.style.display = (venueInput.value || document.activeElement === venueInput) ? 'flex' : 'none'; });
   const recordInput = document.getElementById('record-song-search');
   const recordClear = document.getElementById('record-song-clear-btn');
-  if (recordInput && recordClear) recordInput.addEventListener('input', () => { recordClear.style.display = recordInput.value ? 'flex' : 'none'; });
-  // ★修正(2026-12-31): フィルタのスティッキー高さを月ジャンプバーの位置に渡す
-  const filterSticky = document.getElementById('live-filter-sticky');
-  if (filterSticky && window.ResizeObserver) {
-    new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--filter-sticky-h', filterSticky.offsetHeight + 'px');
-    }).observe(filterSticky);
-  }
+  if (recordInput && recordClear) recordInput.addEventListener('input', () => { recordClear.style.display = (recordInput.value || document.activeElement === recordInput) ? 'flex' : 'none'; });
   // ★C2: 曲名フィルタの×クリアボタン
   const songFilterClearBtn = document.getElementById('song-filter-clear');
   if (songFilterClearBtn) {
@@ -3357,7 +3366,7 @@ function setupEventListeners() {
   document.getElementById('venue-search-input').addEventListener('input', renderVenueRanking);
   document.getElementById('venue-clear-btn').addEventListener('click', () => {
     document.getElementById('venue-search-input').value = '';
-    document.getElementById('venue-clear-btn').style.display = 'none';
+    document.getElementById('venue-clear-btn').style.display = document.activeElement === document.getElementById('venue-search-input') ? 'flex' : 'none';
     selectedVenueInfo = null;
 document.getElementById('venue-show-setlist-btn').style.display = 'none';
 renderVenueRanking();
@@ -3553,7 +3562,7 @@ renderVenueFacts();
 
   document.getElementById('record-song-clear-btn').addEventListener('click', () => {
       document.getElementById('record-song-search').value = '';
-      document.getElementById('record-song-clear-btn').style.display = 'none';
+      document.getElementById('record-song-clear-btn').style.display = document.activeElement === document.getElementById('record-song-search') ? 'flex' : 'none';
       renderUserSongRanking();
       renderRecordsTab(); 
       document.getElementById('user-show-setlist-btn').style.display = 'none';
