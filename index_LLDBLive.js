@@ -1757,8 +1757,8 @@ function showLiveDetail(rec) {
         playBtnHtml = `<div class="shrink-0 mr-1" style="width:24px; height:24px;"></div>`; // URLがない曲の余白
     }
 
-    // ★修正: 幅を58%に変更し、${playBtnHtml} を ${jacketsHtml} の直前に挿入
-    setlistHtml += `<div class="setlist-item${inMedley ? ' setlist-medley' : ''}${currentEncore > 0 ? ' setlist-encore' : ''}"><div class="setlist-left-content" style="width: 58%;"><span class="setlist-item-number">${inMedley ? `(${medleyNum++})` : `${songNum++}.`}</span><span class="setlist-item-title cursor-pointer hover:text-aiko-red transition-colors active:scale-95 inline-block font-bold decoration-dashed decoration-gray-300 underline-offset-4" style="text-decoration-line: underline;" onclick="openSongDetailModal('${cleanSong.replace(/'/g, "\\'")}')">${cleanSong}</span></div>${playBtnHtml}${jacketsHtml}${timeline}</div>`;
+    // ★修正(2027-01-01): 再生ボタンはジャケ写と分布図の間に置く
+    setlistHtml += `<div class="setlist-item${inMedley ? ' setlist-medley' : ''}${currentEncore > 0 ? ' setlist-encore' : ''}"><div class="setlist-left-content" style="width: 58%;"><span class="setlist-item-number">${inMedley ? `(${medleyNum++})` : `${songNum++}.`}</span><span class="setlist-item-title cursor-pointer hover:text-aiko-red transition-colors active:scale-95 inline-block font-bold decoration-dashed decoration-gray-300 underline-offset-4" style="text-decoration-line: underline;" onclick="openSongDetailModal('${cleanSong.replace(/'/g, "\\'")}')">${cleanSong}</span></div>${jacketsHtml}${playBtnHtml}${timeline}</div>`;
   });
 
   // 凡例(legendHtml)は削除しました。
