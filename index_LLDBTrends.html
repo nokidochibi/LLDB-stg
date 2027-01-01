@@ -488,7 +488,9 @@
         #loading, #error { text-align: center; padding: 40px; color: #64748b; font-size: 0.9em; }
         #error { color: #ef4444; }
 
-        .follower-card {
+                /* グラフ上でも縦スクロールを通す（横パン・ピンチは維持） */
+        #tab-followers canvas, #dailyViewsChart { touch-action: pan-y !important; }
+.follower-card {
             background: white; border-radius: 16px; padding: 20px;
             margin: 16px 10px; box-shadow: var(--card-shadow);
             border: 1px solid rgba(0,0,0,0.03);
