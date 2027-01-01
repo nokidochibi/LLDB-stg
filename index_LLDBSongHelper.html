@@ -296,6 +296,10 @@
             <span id="active-filter-count">フィルタ適用中</span>
             <button onclick="clearAllFilters()" class="text-orange-600 underline font-medium">すべて解除</button>
         </div>
+        <div class="flex justify-end gap-2 px-3 py-2 bg-white border-b border-gray-100">
+            <button onclick="setAllEras(true)" class="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 rounded-full px-3 py-1.5 active:scale-95 transition-transform">すべて開く</button>
+            <button onclick="setAllEras(false)" class="text-xs font-bold text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-3 py-1.5 active:scale-95 transition-transform">すべて閉じる</button>
+        </div>
         <div class="h-full overflow-auto pb-32"> 
             <table class="w-full text-left border-collapse table-fixed">
                 <thead class="bg-gray-50 sticky top-0 z-10 shadow-sm text-xs text-gray-500 uppercase font-semibold">
@@ -335,7 +339,7 @@
                 <h2 class="text-lg font-bold text-gray-700 mb-4">開発者モード</h2>
                 <input type="password" id="dev-passcode-input" pattern="[0-9]*" inputmode="numeric" class="w-full text-center tracking-[0.5em] text-2xl py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 focus:outline-none mb-4" placeholder="••••">
                 <button onclick="checkDevPasscode()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl shadow hover:bg-gray-700 active:scale-95 transition-transform">
-                    ロック解除
+                    ロック解除🎂
                 </button>
                 <p id="dev-passcode-error" class="text-xs text-red-500 mt-3 hidden">パスコードが違います</p>
             </div>
@@ -550,6 +554,7 @@
         let currentSort = { column: null, order: 'asc' };
         let targetSongForSearch = '';
         let isLoadingList = false;
+        let openEras = new Set(); // 時期アコーディオン（デフォルトすべて閉じる）
 
         // 開発者モード State
         let isDevUnlocked = false;
@@ -1009,6 +1014,11 @@ async function loadSongsData() {
             return `${min}:00~${min}:59`;
         }
 
+        function setAllEras(open) {
+            openEras = open ? new Set(allSongs.map(s => s.era)) : new Set();
+            renderSongList();
+        }
+
         function renderSongList() {
             const tbody = document.getElementById('song-list-body');
             tbody.innerHTML = '';
@@ -1055,7 +1065,20 @@ async function loadSongsData() {
                 return;
             }
             
+            const eraCounts = {};
+            filteredSongs.forEach(song => { eraCounts[song.era] = (eraCounts[song.era] || 0) + 1; });
+            let prevEra = null;
             filteredSongs.forEach((song, index) => {
+                if (song.era !== prevEra) {
+                    prevEra = song.era;
+                    const isOpen = openEras.has(song.era);
+                    const hr = document.createElement('tr');
+                    hr.className = 'bg-orange-50 cursor-pointer active:bg-orange-100 transition-colors';
+                    hr.onclick = () => { isOpen ? openEras.delete(song.era) : openEras.add(song.era); renderSongList(); };
+                    hr.innerHTML = `<td colspan="5" class="p-2 text-sm font-bold text-orange-700"><span class="inline-block w-4 text-orange-400">${isOpen ? '▾' : '▸'}</span>${song.era}<span class="ml-2 text-xs font-medium text-orange-400">${eraCounts[song.era]}曲</span></td>`;
+                    tbody.appendChild(hr);
+                }
+                if (!openEras.has(song.era)) return;
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-orange-50 transition-colors border-b border-gray-100 group cursor-pointer active:scale-[0.99] transition-transform'; 
                 

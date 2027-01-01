@@ -483,6 +483,10 @@ window.jacketRetry = function (img) {
             
             <!-- 年表タブ (変更なし) -->
             <div id="view-history" class="hidden">
+                <div class="flex gap-2 px-1 py-2" style="justify-content:flex-end">
+                    <button onclick="setAllYears(true)" class="text-xs font-bold text-[#1F7A6F] bg-[#e0f2f1] border border-[#2A9D8F]/20 rounded-full px-3 py-1.5 active:scale-95 transition-transform">すべて開く</button>
+                    <button onclick="setAllYears(false)" class="text-xs font-bold text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-3 py-1.5 active:scale-95 transition-transform">すべて閉じる</button>
+                </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
                     <table class="history-table">
                         <thead>
@@ -515,50 +519,50 @@ window.jacketRetry = function (img) {
             </div>
             
             <!-- 今日の自分タブ -->
-            <div id="view-today" class="hidden p-2">
+            <div id="view-today" class="hidden p-1">
                 
                 <!-- 1. 今日のあなたの日数 -->
-                <div class="bg-white rounded-2xl shadow-sm p-6 mb-6 border border-gray-100 text-center relative overflow-hidden">
-                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">今日のあなた</h3>
+                <div class="bg-white rounded-2xl shadow-sm p-3 mb-3 border border-gray-100 text-center relative overflow-hidden">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">今日のあなた</h3>
                     <div class="flex items-baseline justify-center gap-1">
                         <span id="user-days" class="text-2xl sm:text-3xl font-black text-[#2A9D8F] tracking-tight">0</span>
                     </div>
                 </div>
 
                 <!-- 2. つなぎのテキスト -->
-                <div class="text-center mb-6">
-                    <div class="inline-block bg-gray-100 text-gray-600 text-xs font-bold px-4 py-2 rounded-full shadow-inner border border-gray-200">
+                <div class="text-center mb-3">
+                    <div class="inline-block bg-gray-100 text-gray-600 text-xs font-bold px-4 py-1.5 rounded-full shadow-inner border border-gray-200">
                         そのころ aikoがリリースしたCDは...
                     </div>
-                    <div class="h-4 w-0.5 bg-gray-200 mx-auto mt-1"></div>
+                    <div class="h-2 w-0.5 bg-gray-200 mx-auto mt-1"></div>
                 </div>
 
                 <!-- 3. CD情報カード -->
                 <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden relative">
                     <!-- ヘッダー部分 -->
-                    <div class="bg-[#2A9D8F] p-4 text-white text-center">
+                    <div class="bg-[#2A9D8F] p-2.5 text-white text-center">
                          <div class="inline-block bg-white/20 px-2 py-0.5 rounded text-[10px] font-bold mb-1 backdrop-blur-sm border border-white/30">
                              <span id="match-cd-type">TYPE</span>
                          </div>
                          <h2 id="match-cd-title" class="text-lg font-bold leading-tight">Title Loading...</h2>
                     </div>
 
-                    <div class="p-5">
+                    <div class="p-3">
                         <!-- ジャケット画像 (初回・通常 並列 / 帯なし) -->
-                        <div id="match-images-container" class="mb-6 flex justify-center w-full">
+                        <div id="match-images-container" class="mb-3 flex justify-center w-full">
                         </div>
                         <!-- 収録曲 -->
-                        <div class="mb-6">
-                            <h4 class="text-xs font-bold text-gray-400 border-b border-gray-100 pb-1 mb-2 flex items-center gap-1">
+                        <div class="mb-3">
+                            <h4 class="text-xs font-bold text-gray-400 border-b border-gray-100 pb-1 mb-1.5 flex items-center gap-1">
                                 <i data-lucide="music" class="w-3 h-3"></i> 収録曲
                             </h4>
-                            <div id="match-tracks" class="text-sm text-gray-600 leading-relaxed font-medium bg-gray-50 p-4 rounded-xl border border-dashed border-gray-200">
+                            <div id="match-tracks" class="text-sm text-gray-600 leading-relaxed font-medium bg-gray-50 p-2.5 rounded-xl border border-dashed border-gray-200">
                                 <!-- Tracks will be inserted here -->
                             </div>
                         </div>
 
                         <!-- リリース日・aiko年齢 -->
-                        <div class="bg-[#e0f2f1] rounded-xl p-4 flex flex-col gap-2 text-xs">
+                        <div class="bg-[#e0f2f1] rounded-xl p-3 flex flex-col gap-1.5 text-xs">
                             <div class="flex justify-between items-center border-b border-[#2A9D8F]/10 pb-2">
                                 <div class="text-[#1F7A6F] font-bold opacity-70">リリース日</div>
                                 <div id="match-release-date" class="font-bold text-gray-700">----/--/--</div>
@@ -859,6 +863,15 @@ window.jacketRetry = function (img) {
             return '';
         }
 
+        let openYears = new Set(); // 年アコーディオン（デフォルトすべて閉じる）
+        function setAllYears(open) {
+            openYears = new Set();
+            if (open && birthDate) {
+                for (let y = birthDate.getFullYear(); y <= new Date().getFullYear(); y++) openYears.add(y);
+            }
+            renderTimeline();
+        }
+
         function renderTimeline() {
             const tbody = document.getElementById('timeline-body');
             tbody.innerHTML = '';
@@ -915,8 +928,17 @@ window.jacketRetry = function (img) {
                     eventsMap[key].albums.forEach(al => { cdHtml += chipFor('Al: ' + al, 'chip-album'); });
                 }
 
-                const yearDisplay = (y !== prevYear) ? `<span class="text-xs font-bold block text-gray-500">${y}</span>` : '';
+                if (y !== prevYear) {
+                    const isOpen = openYears.has(y);
+                    const hr = document.createElement('tr');
+                    hr.className = 'cursor-pointer';
+                    hr.onclick = () => { isOpen ? openYears.delete(y) : openYears.add(y); renderTimeline(); };
+                    hr.innerHTML = `<td colspan="5" style="background-color:#e0f2f1;padding:8px 10px;height:auto;"><span class="inline-block w-4 text-[#2A9D8F] font-bold">${isOpen ? '▾' : '▸'}</span><span class="text-sm font-bold text-[#1F7A6F]">${y}年</span><span class="ml-2 text-xs font-bold text-[#2A9D8F]">${age >= 0 ? age + '歳' : ''}</span></td>`;
+                    tbody.appendChild(hr);
+                }
+                const yearDisplay = '';
                 prevYear = y;
+                if (!openYears.has(y)) { current.setMonth(current.getMonth() + 1); continue; }
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -980,21 +1002,21 @@ window.jacketRetry = function (img) {
                 let matchImagesHtml = '';
                 if (validMatchImages.length === 0) {
                     matchImagesHtml = `
-                        <div class="w-[45%] mx-auto">
+                        <div class="mx-auto" style="width:38%">
                             <div class="cd-jacket-container relative group w-full">
                                 <img src="https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image" class="cd-jacket">
                             </div>
                         </div>`;
                 } else if (validMatchImages.length === 1) {
                     matchImagesHtml = `
-                        <div class="w-[45%] mx-auto">
+                        <div class="mx-auto" style="width:38%">
                             <div class="cd-jacket-container relative group w-full">
                                 <img src="${validMatchImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                             </div>
                         </div>`;
                 } else {
                     matchImagesHtml = `
-                        <div class="flex gap-4 w-full">
+                        <div class="flex gap-3" style="width:78%;margin:0 auto">
                             <div class="flex-1">
                                 <div class="cd-jacket-container relative group w-full">
                                     <img src="${validMatchImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
@@ -1244,14 +1266,14 @@ window.jacketRetry = function (img) {
                     let imagesHtml = '';
                     if (validImages.length === 0) {
                         imagesHtml = `
-                            <div class="w-[45%] mx-auto">
+                            <div class="mx-auto" style="width:38%">
                                 <div class="cd-jacket-container relative group w-full">
                                     <img src="https://placehold.co/200x200/e2e8f0/94a3b8?text=No+Image" class="cd-jacket">
                                 </div>
                             </div>`;
                     } else if (validImages.length === 1) {
                         imagesHtml = `
-                            <div class="w-[45%] mx-auto">
+                            <div class="mx-auto" style="width:38%">
                                 <div class="cd-jacket-container relative group w-full">
                                     <img src="${validImages[0]}" class="cd-jacket" referrerpolicy="no-referrer" onerror="jacketRetry(this)">
                                 </div>

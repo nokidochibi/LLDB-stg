@@ -2189,6 +2189,9 @@ function setupSheetSwipe() {
     if (now > lastTime) velocity = (e.clientY - lastY) / (now - lastTime);
     lastY = e.clientY; lastTime = now;
     sheet.style.transform = `translateY(${dy}px)`;
+    // ★修正(2027-01-01): 下に下げてもバーの位置は固定する
+    const grab = sheet.querySelector('.sheet-grab');
+    if (grab) grab.style.transform = `translateY(${-dy}px)`;
     e.preventDefault();
   });
   const endDrag = () => {
@@ -2196,13 +2199,16 @@ function setupSheetSwipe() {
     if (dragging) {
       dragEngagedAt = performance.now();
       // ★修正(2026-12-15): シートの高さの50%より下げたら閉じ、それ未満は表示し続ける
+      const grab = sheet.querySelector('.sheet-grab');
       if (dy > sheet.getBoundingClientRect().height * 0.5) {
         sheet.style.transform = '';
+        if (grab) grab.style.transform = '';
         hideDetailView();
       } else {
         sheet.style.transition = 'transform 0.2s ease';
+        if (grab) { grab.style.transition = 'transform 0.2s ease'; grab.style.transform = ''; }
         sheet.style.transform = '';
-        setTimeout(() => { sheet.style.transition = ''; }, 220);
+        setTimeout(() => { sheet.style.transition = ''; if (grab) grab.style.transition = ''; }, 220);
       }
     }
     startY = null; startX = null; dy = 0; dragging = false; pointerId = null;

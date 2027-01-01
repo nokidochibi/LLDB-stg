@@ -563,7 +563,7 @@ button { font-size: var(--fs-sm) !important; }
 .input-clear-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; align-items: center; justify-content: center; border: none; background: transparent; color: var(--text-faint); cursor: pointer; }
 .clear-all-btn { background: var(--surface); color: var(--error); border: 1px solid var(--error); box-shadow: none; }
 /* ★修正(2026-12-31): 公演フィルタのスティッキー・選択中の枠の色・種別色・検索トグル */
-.filter-sticky { position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 2px 0 8px; }
+.filter-sticky { position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 2px 0 0; }
 .filter-selected { border-color: var(--brand) !important; background: var(--brand-light) !important; color: var(--brand-dark) !important; }
 #tour-cat-btn { font-size: var(--fs-base) !important; font-weight: 800; }
 #tour-cat-btn.cat-pop { background: var(--color-pop); border-color: var(--color-pop); color: #fff; }
@@ -590,7 +590,8 @@ details > summary { min-height: 44px; line-height: 1.3; }
     #live-detail img { -webkit-user-drag: none; }
     body.sheet-open #sheet-backdrop { display: block; }
     #live-detail.detail-sheet { position: fixed; left: 0; right: 0; bottom: 0; top: 5%; height: 95dvh; margin: 0 auto; max-width: 760px; background: var(--surface); border-radius: 20px 20px 0 0; border-top: 1px solid var(--border-strong); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; z-index: 901; box-shadow: 0 -8px 32px rgba(15,23,42,0.28); padding: 0 12px calc(24px + env(safe-area-inset-bottom)); animation: sheetUp 0.25s ease; }
-    .sheet-grab { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-sizing: content-box; width: 120px; height: 5px; border-radius: 99px; background: #111827; background-clip: content-box; margin: 8px auto 0; padding: 10px 24px; touch-action: none; cursor: grab; }
+    .sheet-grab { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: relative; width: 168px; height: 25px; margin: 8px auto 0; touch-action: none; cursor: grab; }
+    .sheet-grab::before { content: ''; position: absolute; left: 24px; right: 24px; top: 10px; height: 5px; border-radius: 99px; background: #9CA3AF; }
     @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
     .sheet-header { position: sticky; top: 0; z-index: 5; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
     .sheet-header-row { display: flex; align-items: center; gap: 8px; }
@@ -1051,7 +1052,7 @@ details > summary { min-height: 44px; line-height: 1.3; }
 </div>
 
 <!-- Main Logic -->
-<script src="index_LLDBLive.js?v=20270101r5"></script>
+<script src="index_LLDBLive.js?v=20270101r6"></script>
 
 
 <script>

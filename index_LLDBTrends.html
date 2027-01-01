@@ -575,7 +575,7 @@
 
         <div class="follower-card">
             <!-- Twitter(Sky-500) から X(Slate-900) へ変更 -->
-            <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4 text-base">
+            <h3 class="font-bold flex items-center gap-2 mb-4 text-base" style="color:#0284c7">
                 <!-- X Icon SVG -->
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                     <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
@@ -1046,12 +1046,12 @@ updateStickyOffset();
                     if (row.isMV == 1) {
                         tagHtml = '<span class="video-tag tag-mv">MV</span>';
                         category = 'MV';
-                    } else if (row.isFullOther == 1) {
-                        tagHtml = '<span class="video-tag tag-live">LIVE</span>';
-                        category = 'Live';
                     } else if (row.isNYMovie == 1) {
                         tagHtml = '<span class="video-tag tag-ny">NY</span>';
                         category = 'NY';
+                    } else if (row.isFullOther == 1) {
+                        tagHtml = '<span class="video-tag tag-live">LIVE</span>';
+                        category = 'Live';
                     } else {
                         tagHtml = '<span class="video-tag tag-other">他</span>';
                         category = 'Other';
@@ -1304,7 +1304,7 @@ selectedUrls.forEach(url => {
             if (json.status === 'success') {
                 chartInstances.youtube = renderFollowerChart('chart-youtube', json.data, 'youtube', '#ef4444');
                 // Twitterの色を青(#0ea5e9)からグレー(#7d8085)に変更
-                chartInstances.twitter = renderFollowerChart('chart-twitter', json.data, 'twitter', '#7d8085');
+                chartInstances.twitter = renderFollowerChart('chart-twitter', json.data, 'twitter', '#0ea5e9');
                 followersDataLoaded = true;
             }
         } catch (e) { console.error(e); }
