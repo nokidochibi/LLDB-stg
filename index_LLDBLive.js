@@ -843,8 +843,12 @@ function renderVenueFacts() {
   const seatUrl = 'https://www.google.com/search?q=' + encodeURIComponent(currentName + ' 座席表 アクセス');
   el.innerHTML = `
     <h3 class="font-bold mb-2 text-gray-700 text-base">📍 ${base}</h3>
-    <p class="text-sm text-gray-600">初回公演：${recs[0].date}（${recs[0].tourName}）<br>直近公演：${recs[recs.length - 1].date}（${recs[recs.length - 1].tourName}）<br>ツアー数：${tours.length}本</p>
-    ${cap ? `<p class="text-sm text-gray-600 mt-1">収容人数：${cap.replace(/(\d)/, '約$1')}</p>` : ''}
+    <div class="text-sm text-gray-600">
+      <div class="venue-fact"><span class="venue-fact-label">初回公演：</span><span>${recs[0].date}（${recs[0].tourName}）</span></div>
+      <div class="venue-fact"><span class="venue-fact-label">直近公演：</span><span>${recs[recs.length - 1].date}（${recs[recs.length - 1].tourName}）</span></div>
+      <div class="venue-fact"><span class="venue-fact-label">ツアー数：</span><span>${tours.length}本</span></div>
+      ${cap ? `<div class="venue-fact"><span class="venue-fact-label">収容人数：</span><span>${cap.includes('約') ? cap : cap.replace(/(\d)/, '約$1')}</span></div>` : ''}
+    </div>
     <div class="venue-facts-links">
       <a href="${mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 地図で見る</a>
       <a href="${seatUrl}" target="_blank" rel="noopener noreferrer">💺 座席表・アクセスを調べる</a>
@@ -1179,18 +1183,25 @@ function populateFilters(records, skipApply = false) {
       return ia - ib;
   });
   buildRegionPanel(sortedRegions);
+  buildTourCatPanel();
   if (!skipApply) applyFilters();
 }
 
 
 // ★修正(2026-12-31): ライブ種別は「すべてのLIVE」プルダウンで単一選択。選ぶと枠が種別の色になる
 const TOUR_CAT_LABELS = { '': 'すべてのLIVE', pop: 'POP', rock: 'ROCK', aloha: 'ALOHA', other: 'EVENT' };
+function tourCatOf(rec) {
+  const n = (rec.shortTourName || '').toLowerCase();
+  return n.includes('llp') ? 'pop' : n.includes('llr') ? 'rock' : n.includes('lla') ? 'aloha' : 'other';
+}
 function buildTourCatPanel() {
   const panel = document.getElementById('tour-cat-panel');
   if (!panel) return;
   const current = selectedTourCats.size === 1 ? [...selectedTourCats][0] : '';
+  const counts = { '': allLiveRecords.length, pop: 0, rock: 0, aloha: 0, other: 0 };
+  allLiveRecords.forEach(rec => { counts[tourCatOf(rec)]++; });
   panel.innerHTML = `<div class="region-grid">${Object.entries(TOUR_CAT_LABELS).map(([v, l]) =>
-    `<button class="region-chip${current === v ? ' active' : ''}" data-tour-cat-choice="${v}">${l}</button>`).join('')}</div>`;
+    `<button class="region-chip${current === v ? ' active' : ''}" data-tour-cat-choice="${v}">${l}<span class="chip-count">${counts[v]}公演</span></button>`).join('')}</div>`;
   panel.querySelectorAll('[data-tour-cat-choice]').forEach(btn => {
     btn.addEventListener('click', () => {
       setTourCatFilter(btn.dataset.tourCatChoice);
@@ -1216,7 +1227,9 @@ function setTourCatFilter(cat) {
 function buildYearPanel(sortedYears) {
   const panel = document.getElementById('year-panel');
   if (!panel) return;
-  const chip = (value, label) => `<button class="region-chip${String(yearFilterValue) === String(value) ? ' active' : ''}" data-year="${value}">${label}</button>`;
+  const counts = {};
+  allLiveRecords.forEach(rec => { if (rec.year) counts[rec.year] = (counts[rec.year] || 0) + 1; });
+  const chip = (value, label) => `<button class="region-chip${String(yearFilterValue) === String(value) ? ' active' : ''}" data-year="${value}">${label}<span class="chip-count">${value === '' ? allLiveRecords.length : (counts[value] || 0)}公演</span></button>`;
   panel.innerHTML = `<div class="region-grid">${chip('', 'すべて')}${sortedYears.map(y => chip(y, `${y}年`)).join('')}</div>`;
   panel.querySelectorAll('[data-year]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1241,7 +1254,9 @@ function setYearFilter(value) {
 function buildRegionPanel(sortedRegions) {
   const panel = document.getElementById('region-panel');
   if (!panel) return;
-  const chip = (value, label) => `<button class="region-chip${regionFilterValue === value ? ' active' : ''}" data-region="${value}">${label}</button>`;
+  const counts = {};
+  allLiveRecords.forEach(rec => { if (rec.region) counts[rec.region] = (counts[rec.region] || 0) + 1; });
+  const chip = (value, label) => `<button class="region-chip${regionFilterValue === value ? ' active' : ''}" data-region="${value}">${label}<span class="chip-count">${value === '' ? allLiveRecords.length : (counts[value] || 0)}公演</span></button>`;
   panel.innerHTML = `<div class="region-grid">${chip('', 'すべて')}${sortedRegions.map(r => chip(r, r)).join('')}</div>`;
   panel.querySelectorAll('[data-region]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1425,7 +1440,7 @@ function applyFilters() {
     const shortName = (rec.shortTourName || '').toLowerCase();
     let tourMatch = true;
     if (selectedTourCats.size > 0) {
-      const cat = shortName.includes('llp') ? 'pop' : shortName.includes('llr') ? 'rock' : shortName.includes('lla') ? 'aloha' : 'other';
+      const cat = tourCatOf(rec);
       tourMatch = selectedTourCats.has(cat);
     }
 
@@ -1492,7 +1507,7 @@ function renderLiveList(records) {
 
   // データは読み込み完了しているが、検索結果が0件だった場合
   if (!records.length) {
-    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-500 text-sm mb-3">条件に合う公演がなかったよ。<br>絞り込みをゆるめてみてね。</p><button class="action-btn clear-btn" onclick="clearAllFiltersFromEmpty()">絞り込みをすべて解除</button></div>';
+    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-500 text-sm mb-3">条件に合う公演がなかったよ。<br>絞り込みをゆるめてみてね。</p><button class="action-btn clear-btn" onclick="clearAllFiltersFromEmpty()">絞り込みクリア</button></div>';
     return;
   }
 
@@ -1549,7 +1564,8 @@ function showLiveDetail(rec) {
     sheetBackdrop.onclick = hideDetailView;
     document.body.appendChild(sheetBackdrop);
   }
-  notifyRoute(`#/live/${rec.date}/${encodeURIComponent(rec.venue)}`);
+  const liveNo = liveNumberOf(rec);
+  notifyRoute(liveNo ? `#/live/${liveNo}` : `#/live/${rec.date}/${encodeURIComponent(rec.venue)}`);
 
   let backBtn = document.getElementById('back-button-fixed');
   if (!backBtn) {
@@ -1766,7 +1782,7 @@ function showLiveDetail(rec) {
   const summaryHtml = `
     <div class="mt-8 mb-4">
       <div class="card-base bg-white p-4 border border-gray-100 shadow-sm">
-        <h3 class="font-bold text-gray-700 text-sm mb-2 flex items-center gap-2">📊 曲の内訳</h3>
+        <h3 class="font-bold text-gray-700 text-sm mb-2 flex items-center gap-2">📊 曲の分布図</h3>
         <!-- 修正: mb-3 を mb-1 に変更して、下のグラフとの余白を狭くしました -->
         <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm font-bold mb-1">
           <span class="text-aiko-pink">● 表題曲: ${typeCounts['表題曲']}</span>
@@ -1978,10 +1994,20 @@ function hideDetailView() {
 
 // ★B3: 曲詳細モーダルから楽曲タブへ
 // ★B6: この公演へのリンクをコピー
+// ★修正(2027-01-01): 公演リンクは通し番号で短くする（古い順。新しい公演が増えても番号はずれない）
+function sortedLiveRecords() {
+  return [...allLiveRecords].sort((a, b) =>
+    a.date.localeCompare(b.date) || String(a.venue).localeCompare(String(b.venue)) || String(a.tourName).localeCompare(String(b.tourName)));
+}
+function liveNumberOf(rec) {
+  const i = sortedLiveRecords().indexOf(rec);
+  return i >= 0 ? i + 1 : null;
+}
 function copyLiveLink() {
   if (!currentDisplayingRecord) return;
   const rec = currentDisplayingRecord;
-  const route = `#/live/${rec.date.replace(/-/g, '/')}/${encodeURIComponent(rec.venue)}`;
+  const n = liveNumberOf(rec);
+  const route = n ? `#/live/${n}` : `#/live/${rec.date.replace(/-/g, '/')}/${encodeURIComponent(rec.venue)}`;
   let url = route;
   try {
     url = window.parent.location.origin + window.parent.location.pathname + route;
@@ -2040,6 +2066,12 @@ function openRoute(route, retry) {
   } else if (kind === 'song' && parts[1]) {
     selectSong(decodeURIComponent(parts.slice(1).join('/')));
   } else if (kind === 'live' && parts[1]) {
+    if (/^\d+$/.test(parts[1]) && !parts[2]) {
+      const rec = sortedLiveRecords()[parseInt(parts[1], 10) - 1];
+      if (rec) showLiveDetail(rec);
+      else showLiveToast('リンクの公演が見つからなかったよ');
+      return;
+    }
     let date, venue;
     if (/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) {
       date = parts[1].replace(/-/g, '/');
@@ -2254,13 +2286,11 @@ function resetFilterStates() {
 
 function selectSong(songName) {
   notifyRoute('#/song/' + encodeURIComponent(songName));
+  selectedSongName = songName;
   document.getElementById('song-search-input').value = songName;
   openTabSearchBar('song-search-bar', 'song-search-toggle');
   updateSongSearchClearBtn();
-  document.getElementById('song-filter-input').value = songName;
-  updateSongFilterClearBtn();
-  applyFilters();
-  switchToTab('song'); 
+  switchToTab('song');
   renderSongRanking();
   renderLiveCountChart();
   renderTotalLiveCategorySummary(songName);
@@ -2756,7 +2786,7 @@ function renderSongRanking() {
     const yearText = item.year > 0 ? `(${item.year}年)` : '(ー)';
 
     return `
-    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white" onclick="selectSong('${item.song.replace(/'/g, "\\'")}')">
+    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white${item.song === selectedSongName ? ' ranking-selected' : ''}" onclick="selectSong('${item.song.replace(/'/g, "\\'")}')">
     <span class="rank-number ${rankColor}">${currentRank}</span>
     <span class="song-title text-gray-700">${item.song}</span>
     <span class="song-count">${item.count} <span>回</span></span>
@@ -3165,7 +3195,7 @@ function renderVenueRanking() {
       displayName = `${vinfo.current}${regionPart}` + (subParts.length ? `<span class="venue-former-name">${subParts.join('　')}</span>` : '');
     }
     return `
-    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white" onclick="selectVenue('${name.replace(/'/g, "\\'")}')">
+    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white${selectedVenueInfo && selectedVenueInfo.type === 'venue' && selectedVenueInfo.name === name ? ' ranking-selected' : ''}" onclick="selectVenue('${name.replace(/'/g, "\\'")}')">
       <span class="rank-number ${i < 3 && searchTerm === '' ? rankColors[i] : 'text-gray-300'}">${filteredVenues.findIndex(v => v[0] === name) + 1}</span>
       <span class="venue-name text-gray-700">${displayName}</span>
       <span class="song-count">${count} <span>回</span></span>
@@ -3177,7 +3207,7 @@ function renderVenueRanking() {
     .sort((a, b) => b[1] - a[1]);
 
   let regionHtml = filteredRegions.map(([name, count], i) => `
-    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white" onclick="selectRegion('${name.replace(/'/g, "\\'")}')">
+    <div class="card-base p-3 mb-2 clickable-item flex items-center border border-gray-100 bg-white${selectedVenueInfo && selectedVenueInfo.type === 'region' && selectedVenueInfo.name === name ? ' ranking-selected' : ''}" onclick="selectRegion('${name.replace(/'/g, "\\'")}')">
       <span class="rank-number ${i < 3 && searchTerm === '' ? rankColors[i] : 'text-gray-300'}">${filteredRegions.findIndex(r => r[0] === name) + 1}</span>
       <span class="venue-name text-gray-700">${name}</span>
       <span class="song-count">${count} <span>回</span></span>
@@ -3214,22 +3244,15 @@ function updateSongSearchClearBtn() {
   const input = document.getElementById('song-search-input');
   if (btn && input) btn.style.display = (input.value || document.activeElement === input) ? 'flex' : 'none';
 }
-function mirrorSongFilterToSongTab() {
-  const cleaned = cleanSongFilterValue(document.getElementById('song-filter-input').value);
-  document.getElementById('song-search-input').value = cleaned;
-  updateSongSearchClearBtn();
-  renderSongRanking();
-}
-function mirrorSongTabToSongFilter() {
-  const v = document.getElementById('song-search-input').value;
-  document.getElementById('song-filter-input').value = v;
-  updateSongFilterClearBtn();
-  applyFilters();
-}
-function clearSongBoth() {
+// ★修正(2027-01-01): 公演タブの曲名絞り込みと楽曲タブの検索は連動させない
+let selectedSongName = null;
+function clearSongFilterOnly() {
   document.getElementById('song-filter-input').value = '';
-  document.getElementById('song-search-input').value = '';
   updateSongFilterClearBtn();
+}
+function clearSongSearchOnly() {
+  selectedSongName = null;
+  document.getElementById('song-search-input').value = '';
   updateSongSearchClearBtn();
   renderSongRanking();
   renderLiveCountChart();
@@ -3263,7 +3286,6 @@ function clearAllFiltersFromEmpty() {
 function setupEventListeners() {
   document.getElementById('song-filter-input').addEventListener('input', () => {
     applyFilters();
-    mirrorSongFilterToSongTab();
   });
 
   buildTourCatPanel();
@@ -3290,7 +3312,7 @@ function setupEventListeners() {
     const songInput = document.getElementById('song-filter-input');
     songInput.value = '';
     songInput.placeholder = '曲名で絞り込み';
-    clearSongBoth();
+    updateSongFilterClearBtn();
     document.getElementById('attended-filter-toggle').checked = false;
     applyFilters();
     document.getElementById('app').scrollTo({ top: 0, behavior: 'smooth' });
@@ -3329,7 +3351,7 @@ function setupEventListeners() {
   const songFilterClearBtn = document.getElementById('song-filter-clear');
   if (songFilterClearBtn) {
     songFilterClearBtn.addEventListener('click', () => {
-      clearSongBoth();
+      clearSongFilterOnly();
       applyFilters();
     });
   }
@@ -3341,11 +3363,9 @@ function setupEventListeners() {
     renderSongRanking();
     document.getElementById('show-setlist-btn').style.display = 'none';
     updateSongSearchClearBtn();
-    mirrorSongTabToSongFilter();
   });
   document.getElementById('song-search-clear').addEventListener('click', () => {
-    clearSongBoth();
-    applyFilters();
+    clearSongSearchOnly();
   });
 
   document.getElementById('medley-toggle').addEventListener('change', () => {
@@ -3602,7 +3622,7 @@ renderVenueFacts();
       
       document.getElementById('attended-filter-toggle').checked = true;
 
-      mirrorSongFilterToSongTab();
+      updateSongFilterClearBtn();
       switchToTab('search');
       applyFilters();
   });
@@ -3700,7 +3720,7 @@ window.findAndShowLive = function(dateStr, tourName) {
     resetFilterStates();
     textFilterValue = tourName;
     document.getElementById('song-filter-input').value = '';
-    mirrorSongFilterToSongTab();
+    updateSongFilterClearBtn();
     switchToTab('search');
     applyFilters();
 }
@@ -3722,7 +3742,7 @@ window.searchByTourAndSong = function(tourName, songName) {
         songInput.value = songName + '(メドレー除外)\u3000※楽曲タブから選択';
     }
     
-    mirrorSongFilterToSongTab();
+    updateSongFilterClearBtn();
     switchToTab('search');
     applyFilters();
 }
