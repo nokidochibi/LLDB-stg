@@ -2014,11 +2014,13 @@ function copyLiveLink() {
   } catch (e) {
     url = location.origin + location.pathname.replace(/index_LLDBLive\.html$/, '') + route;
   }
-  const done = () => showLiveToast('リンクをコピーしたよ');
+  // ★修正(2027-01-02): ライブ名・日付・会場を付けてコピーする（受け取る人が開く前に何の公演か分かるように）
+  const text = `${rec.tourName}（${rec.date.replace(/-/g, '/')}・${rec.venue}）\n${url}`;
+  const done = () => showLiveToast('名前付きでリンクをコピーしたよ');
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopyText(url, done));
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done));
   } else {
-    fallbackCopyText(url, done);
+    fallbackCopyText(text, done);
   }
 }
 
