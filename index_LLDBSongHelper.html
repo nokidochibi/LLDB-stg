@@ -1257,6 +1257,13 @@ async function loadSongsData() {
             if (event.data.type === 'openSong' && event.data.song) {
                 openSongFromOutside(event.data.song, 0);
             }
+            if (event.data.type === 'openDev1122') {
+                // ★追加(2027-01-02): #/songhelper/1122 直リンクで歌詞インデックスを直接開く
+                isDevUnlocked = true;
+                buildDevIndex();
+                if (currentMode !== 'dev') window.switchTab('dev');
+                else devNavTo('index');
+            }
             if (event.data.type === 'forceUpdateData') {
                 console.log("Received update command from Hub.", event.data.newVersion);
                 fetchAndHotSwap();
