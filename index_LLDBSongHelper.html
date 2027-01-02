@@ -595,6 +595,10 @@ let fullDataPromise = null; // ★追加: 起動時のデータ取得Promise（�
             setupAutoResizeTextarea();
             setupDevSwipeEvents();
             fullDataPromise = fetchFullData();
+            // ★追加(2027-01-02): SongHelper単体URL ?1122 はホーム画面追加用（manifestが無いのでURLが残る）
+            if (window.top === window.self && new URLSearchParams(location.search).has('1122')) {
+                unlockDev1122();
+            }
 });
 
         async function fetchFullData() {
@@ -1259,10 +1263,7 @@ async function loadSongsData() {
             }
             if (event.data.type === 'openDev1122') {
                 // ★追加(2027-01-02): #/songhelper/1122 直リンクで歌詞インデックスを直接開く
-                isDevUnlocked = true;
-                buildDevIndex();
-                if (currentMode !== 'dev') window.switchTab('dev');
-                else devNavTo('index');
+                unlockDev1122();
             }
             if (event.data.type === 'forceUpdateData') {
                 console.log("Received update command from Hub.", event.data.newVersion);
@@ -1302,6 +1303,16 @@ async function loadSongsData() {
         // 開発者用ビューのロジック (Dev Mode Logic)
         // ======================================================================
         
+        // ★追加(2027-01-02): 1122直リンク用。データ取得を待ってからインデックスを作る
+        async function unlockDev1122() {
+            isDevUnlocked = true;
+            if (currentMode !== 'dev') window.switchTab('dev');
+            else devNavTo('index');
+            try { await fullDataPromise; } catch (e) {}
+            buildDevIndex();
+            devNavTo('index');
+        }
+
         function initDevView() {
             if (!isDevUnlocked) {
                 document.getElementById('dev-view-passcode').style.transform = 'translateY(0)';
